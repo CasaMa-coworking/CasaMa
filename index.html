@@ -782,10 +782,15 @@
         // Sincronización en tiempo real si Firebase está conectado
         if (db) {
             onSnapshot(collection(db, "products"), (snapshot) => {
-                if (!snapshot.empty) {
-                    products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    renderProducts();
+                if (snapshot.empty) {
+                    products = DEFAULT_PRODUCTS;
+                } else {
+                    const firestoreProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    const existingIds = new Set(firestoreProducts.map(p => p.id));
+                    const missingDefaults = DEFAULT_PRODUCTS.filter(p => !existingIds.has(p.id));
+                    products = [...firestoreProducts, ...missingDefaults];
                 }
+                renderProducts();
             });
             onSnapshot(doc(db, "config", "general"), (docSnap) => {
                 if (docSnap.exists()) {
