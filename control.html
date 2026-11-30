@@ -30,7 +30,6 @@
             min-height: 100vh;
         }
 
-        /* Pantalla de contraseña */
         .auth-overlay {
             position: fixed;
             inset: 0;
@@ -42,9 +41,7 @@
             padding: 1.5rem;
         }
 
-        .auth-overlay.unlocked {
-            display: none;
-        }
+        .auth-overlay.unlocked { display: none; }
 
         .auth-card {
             background: var(--blanco);
@@ -86,9 +83,7 @@
             outline: none;
         }
 
-        .auth-card input:focus {
-            border-color: var(--azul-grisaceo);
-        }
+        .auth-card input:focus { border-color: var(--azul-grisaceo); }
 
         .auth-error {
             color: var(--alerta);
@@ -97,7 +92,6 @@
             min-height: 1.1rem;
         }
 
-        /* Barra Lateral estilo MerkadoCom */
         .sidebar {
             width: 260px;
             background-color: var(--azul-profundo);
@@ -126,11 +120,7 @@
             color: var(--beige-suave);
         }
 
-        .nav-tabs {
-            display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
-        }
+        .nav-tabs { display: flex; flex-direction: column; gap: 0.5rem; }
 
         .tab-btn {
             background: transparent;
@@ -193,11 +183,8 @@
             cursor: pointer;
         }
 
-        .btn-lock:hover {
-            background: rgba(255,255,255,0.08);
-        }
+        .btn-lock:hover { background: rgba(255,255,255,0.08); }
 
-        /* Área Principal */
         .main-content {
             flex: 1;
             padding: 2.5rem 4%;
@@ -222,7 +209,6 @@
             font-size: 1.7rem;
         }
 
-        /* Tarjetas y Tablas */
         .card-box {
             background: var(--blanco);
             border-radius: 14px;
@@ -259,7 +245,6 @@
         .status-nuevo { background: #FDECEA; color: var(--alerta); }
         .status-completado { background: #EBF1EC; color: var(--verde-salvia); }
 
-        /* Formularios */
         .form-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -317,9 +302,7 @@
             cursor: pointer;
         }
 
-        .btn-edit:hover {
-            background-color: var(--fondo);
-        }
+        .btn-edit:hover { background-color: var(--fondo); }
 
         .btn-danger {
             background-color: transparent;
@@ -341,10 +324,7 @@
             flex-wrap: wrap;
         }
 
-        .row-actions {
-            display: flex;
-            gap: 0.5rem;
-        }
+        .row-actions { display: flex; gap: 0.5rem; }
 
         @media (max-width: 768px) {
             body { flex-direction: column; }
@@ -354,7 +334,6 @@
 </head>
 <body>
 
-    <!-- Bloqueo de acceso por contraseña -->
     <div class="auth-overlay" id="authOverlay">
         <form class="auth-card" id="authForm">
             <h2>casa <span>ma</span></h2>
@@ -392,17 +371,13 @@
 
     <main class="main-content">
 
-        <!-- PESTAÑA 1: PEDIDOS -->
         <section id="tab-pedidos" class="tab-panel active">
             <div class="panel-header">
                 <h1>Notificaciones de Pedidos</h1>
             </div>
-            <div class="card-box" id="ordersContainer">
-                <!-- Se llena con los pedidos entrantes -->
-            </div>
+            <div class="card-box" id="ordersContainer"></div>
         </section>
 
-        <!-- PESTAÑA 2: CATÁLOGO Y PRODUCTOS -->
         <section id="tab-productos" class="tab-panel">
             <div class="panel-header">
                 <h1>Gestión del Catálogo</h1>
@@ -469,7 +444,6 @@
             </div>
         </section>
 
-        <!-- PESTAÑA 3: INFORMACIÓN DE CASA MA -->
         <section id="tab-info" class="tab-panel">
             <div class="panel-header">
                 <h1>Información General de Casa Ma</h1>
@@ -536,9 +510,8 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, updateDoc, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Cambia esta contraseña por la clave de acceso que prefieras
         const PANEL_PASSWORD = "casama2026";
         const AUTH_KEY = "casama_panel_auth";
 
@@ -590,7 +563,6 @@
         let orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
         let settings = JSON.parse(localStorage.getItem('casama_settings')) || {};
 
-        // Cambio de pestañas
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -600,7 +572,6 @@
             });
         });
 
-        // Escuchar datos en tiempo real
         if (db) {
             onSnapshot(collection(db, "orders"), (snap) => {
                 orders = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
@@ -655,12 +626,16 @@
         }
 
         window.markOrderDone = async (idOrIdx) => {
-            if (db) {
-                await updateDoc(doc(db, "orders", idOrIdx), { status: "Atendido" });
-            } else {
-                orders[idOrIdx].status = "Atendido";
-                localStorage.setItem('casama_orders', JSON.stringify(orders));
-                renderOrders();
+            try {
+                if (db && typeof idOrIdx === 'string' && !/^\d+$/.test(idOrIdx)) {
+                    await setDoc(doc(db, "orders", idOrIdx), { status: "Atendido" }, { merge: true });
+                } else {
+                    orders[idOrIdx].status = "Atendido";
+                    localStorage.setItem('casama_orders', JSON.stringify(orders));
+                    renderOrders();
+                }
+            } catch (err) {
+                alert("Error al actualizar pedido: " + err.message);
             }
         };
 
@@ -712,15 +687,18 @@
 
         window.deleteProduct = async (id, idx) => {
             if (!confirm("¿Seguro que deseas quitar este producto del catálogo?")) return;
-            if (db) {
-                await deleteDoc(doc(db, "products", id));
-            } else {
+            try {
+                if (db) {
+                    await deleteDoc(doc(db, "products", id));
+                }
                 products.splice(idx, 1);
                 localStorage.setItem('casama_products', JSON.stringify(products));
                 renderAdminProducts();
-            }
-            if (document.getElementById('editProductId').value === String(id)) {
-                resetProductForm();
+                if (document.getElementById('editProductId').value === String(id)) {
+                    resetProductForm();
+                }
+            } catch (err) {
+                alert("No se pudo eliminar en Firebase: " + err.message);
             }
         };
 
@@ -730,12 +708,39 @@
             const includesRaw = document.getElementById('pIncludes').value.trim();
             const includesArr = includesRaw ? includesRaw.split('\n').map(line => line.trim()).filter(Boolean) : [];
 
-            if (editId) {
-                const idx = products.findIndex(p => String(p.id) === String(editId));
-                const existing = idx !== -1 ? products[idx] : {};
-                const updatedProd = {
-                    ...existing,
-                    id: editId,
+            try {
+                if (editId) {
+                    const idx = products.findIndex(p => String(p.id) === String(editId));
+                    const existing = idx !== -1 ? products[idx] : {};
+                    const updatedProd = {
+                        ...existing,
+                        id: editId,
+                        name: document.getElementById('pName').value,
+                        category: document.getElementById('pCategory').value,
+                        price: parseFloat(document.getElementById('pPrice').value),
+                        image: document.getElementById('pImage').value,
+                        hook: document.getElementById('pHook').value,
+                        shortDesc: document.getElementById('pShortDesc').value,
+                        includes: includesArr,
+                        idealFor: document.getElementById('pIdeal').value
+                    };
+
+                    const { id: _ignoreId, ...firestoreData } = updatedProd;
+                    if (db) {
+                        await setDoc(doc(db, "products", editId), firestoreData, { merge: true });
+                    }
+                    if (idx !== -1) {
+                        products[idx] = updatedProd;
+                    }
+                    localStorage.setItem('casama_products', JSON.stringify(products));
+                    renderAdminProducts();
+                    alert("Producto actualizado en el catálogo.");
+                    resetProductForm();
+                    return;
+                }
+
+                const newProd = {
+                    id: "prod-" + Date.now(),
                     name: document.getElementById('pName').value,
                     category: document.getElementById('pCategory').value,
                     price: parseFloat(document.getElementById('pPrice').value),
@@ -743,45 +748,23 @@
                     hook: document.getElementById('pHook').value,
                     shortDesc: document.getElementById('pShortDesc').value,
                     includes: includesArr,
-                    idealFor: document.getElementById('pIdeal').value
+                    bonuses: [],
+                    idealFor: document.getElementById('pIdeal').value,
+                    variants: []
                 };
 
                 if (db) {
-                    const { id: _ignoreId, ...firestoreData } = updatedProd;
-                    await updateDoc(doc(db, "products", editId), firestoreData);
-                } else if (idx !== -1) {
-                    products[idx] = updatedProd;
-                    localStorage.setItem('casama_products', JSON.stringify(products));
-                    renderAdminProducts();
+                    const ref = await addDoc(collection(db, "products"), newProd);
+                    newProd.id = ref.id;
                 }
-                alert("Producto actualizado en el catálogo.");
-                resetProductForm();
-                return;
-            }
-
-            const newProd = {
-                id: "prod-" + Date.now(),
-                name: document.getElementById('pName').value,
-                category: document.getElementById('pCategory').value,
-                price: parseFloat(document.getElementById('pPrice').value),
-                image: document.getElementById('pImage').value,
-                hook: document.getElementById('pHook').value,
-                shortDesc: document.getElementById('pShortDesc').value,
-                includes: includesArr,
-                bonuses: [],
-                idealFor: document.getElementById('pIdeal').value,
-                variants: []
-            };
-
-            if (db) {
-                await addDoc(collection(db, "products"), newProd);
-            } else {
                 products.push(newProd);
                 localStorage.setItem('casama_products', JSON.stringify(products));
                 renderAdminProducts();
+                alert("Producto agregado al catálogo.");
+                resetProductForm();
+            } catch (err) {
+                alert("Error al guardar producto: " + err.message);
             }
-            alert("Producto agregado al catálogo.");
-            resetProductForm();
         });
 
         function loadSettingsForm() {
@@ -812,12 +795,16 @@
                 footerBio: document.getElementById('setFooterBio').value
             };
 
-            if (db) {
-                await setDoc(doc(db, "config", "general"), updatedSettings);
-            } else {
+            try {
+                if (db) {
+                    await setDoc(doc(db, "config", "general"), updatedSettings, { merge: true });
+                }
+                settings = updatedSettings;
                 localStorage.setItem('casama_settings', JSON.stringify(updatedSettings));
+                alert("Información de Casa Ma actualizada en Index.");
+            } catch (err) {
+                alert("Error al guardar información: " + err.message);
             }
-            alert("Información de Casa Ma actualizada en Index.");
         });
 
         renderOrders();
