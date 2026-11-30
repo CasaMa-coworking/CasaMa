@@ -30,7 +30,6 @@
             min-height: 100vh;
         }
 
-        /* Mensaje flotante de guardado */
         .save-toast {
             position: fixed;
             bottom: 24px;
@@ -324,6 +323,8 @@
             cursor: pointer;
         }
 
+        .btn-secondary:hover { background-color: var(--fondo); }
+
         .btn-edit {
             background-color: transparent;
             color: var(--azul-profundo);
@@ -366,7 +367,6 @@
 </head>
 <body>
 
-    <!-- Aviso visual de guardado -->
     <div class="save-toast" id="saveToast" role="status" aria-live="polite">
         <span id="saveToastIcon">✓</span>
         <span id="saveToastText">Cambios guardados</span>
@@ -419,6 +419,7 @@
         <section id="tab-productos" class="tab-panel">
             <div class="panel-header">
                 <h1>Gestión del Catálogo</h1>
+                <button type="button" class="btn-secondary" id="syncDefaultsBtn">Sincronizar Catálogo Base a la Nube</button>
             </div>
 
             <div class="card-box">
@@ -553,6 +554,127 @@
         const PANEL_PASSWORD = "casama2026";
         const AUTH_KEY = "casama_panel_auth";
 
+        const DEFAULT_PRODUCTS = [
+            {
+                id: "prod-1",
+                category: "Juegos y Kits",
+                name: "Conecta Cards",
+                hook: "Un set de tarjetas para abrir grandes conversaciones.",
+                shortDesc: "20 tarjetas diseñadas para ayudar a padres e hijos a reconocer, expresar y gestionar sus emociones de manera creativa y significativa.",
+                price: 25.00,
+                image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "20 tarjetas con metáforas, ilustraciones y propuestas para explorar emociones.",
+                    "Actividades lúdicas, artísticas y creativas en una de sus caras.",
+                    "Preguntas y orientaciones para profundizar el diálogo en la otra cara.",
+                    "Recursos adaptables a niños y adolescentes."
+                ],
+                bonuses: [
+                    "Masterclass: Cómo acompañar las emociones de tus hijos.",
+                    "Meditación guiada.",
+                    "Guía informativa para padres."
+                ],
+                idealFor: "Madres, padres y familias que desean construir una comunicación cercana, así como psicólogos y educadores.",
+                variants: []
+            },
+            {
+                id: "prod-2",
+                category: "Juegos y Kits",
+                name: "Kit ConectArte",
+                hook: "Dos personas, dos lienzos, una experiencia para conectar.",
+                shortDesc: "Kit creativo diseñado por una psicoterapeuta y una artista que invita a descubrir los lenguajes del amor mediante el arte compartido.",
+                price: 35.00,
+                image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "2 lienzos para crear una obra compartida.",
+                    "Pinturas acrílicas y marcadores.",
+                    "Journal de trabajo con actividades sobre los lenguajes del amor.",
+                    "Video tutorial paso a paso para realizar una pintura abstracta.",
+                    "Guía para completar el journal y aprovechar la experiencia."
+                ],
+                bonuses: [],
+                idealFor: "Parejas, madres, padres e hijos o amigos que quieran compartir tiempo de calidad y crear juntos algo único.",
+                variants: []
+            },
+            {
+                id: "prod-3",
+                category: "Aromaterapia",
+                name: "Aceites Esenciales Grado Terapéutico",
+                hook: "Un aroma, una intención, un momento para ti.",
+                shortDesc: "Selección de aceites esenciales para acompañar momentos de pausa, relajación y autocuidado cotidiano. Elige tu intención.",
+                price: 22.00,
+                image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "CLARIDAD ($22): Despeja tu mente, concentración e inspiración.",
+                    "VITALIDAD ($22): Activa tu energía, renovación y seguridad interior.",
+                    "ARMONÍA ($22): Equilibrio emocional, calma y amor propio.",
+                    "RAÍCES ($22): Presencia, calma y conexión con tu fortaleza.",
+                    "SERENIDAD ($22): Calma profunda, descanso y equilibrio interior.",
+                    "BRUMA DE PROTECCIÓN ($24.99): Ritual cotidiano para renovar tu espacio."
+                ],
+                bonuses: [],
+                idealFor: "Quienes disfrutan de los aromas, rituales de autocuidado y detalles que transmiten bienestar.",
+                variants: [
+                    { label: "Claridad (Enfoque y mente despejada)", price: 22.00 },
+                    { label: "Vitalidad (Energía y renovación)", price: 22.00 },
+                    { label: "Armonía (Calma y amor propio)", price: 22.00 },
+                    { label: "Raíces (Presencia y fortaleza)", price: 22.00 },
+                    { label: "Serenidad (Descanso profundo)", price: 22.00 },
+                    { label: "Bruma de Protección (Renueva tu espacio)", price: 24.99 }
+                ]
+            },
+            {
+                id: "prod-4",
+                category: "Gift Cards",
+                name: "Gift Card · Sesión de Psicoterapia",
+                hook: "Regala un espacio para sí mismo.",
+                shortDesc: "Oportunidad de detenerse, escucharse y recibir acompañamiento en un espacio seguro de autoconocimiento y crecimiento personal.",
+                price: 35.00,
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Una sesión individual de psicoterapia con un profesional de Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Alguien que atraviesa cambios, necesita acompañamiento emocional o desea iniciar un camino de autoconocimiento.",
+                variants: []
+            },
+            {
+                id: "prod-5",
+                category: "Gift Cards",
+                name: "Gift Card · Constelaciones Familiares Individuales",
+                hook: "Un regalo para mirar tu historia desde una nueva perspectiva.",
+                shortDesc: "Experiencia de exploración personal que invita a reconocer vínculos, comprender dinámicas familiares y abrir nuevas posibilidades.",
+                price: 40.00,
+                image: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Una sesión individual de Constelaciones Familiares en Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Quienes desean profundizar en su historia familiar, explorar patrones relacionales y comprender su presente.",
+                variants: []
+            },
+            {
+                id: "prod-6",
+                category: "Gift Cards",
+                name: "Gift Card Casa Ma · Regala Experiencias",
+                hook: "Tú eliges el valor, esa persona elige su experiencia.",
+                shortDesc: "Tarjeta de regalo flexible utilizable como abono para cualquiera de nuestros talleres y experiencias de bienestar.",
+                price: 20.00,
+                image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Puedes elegir el valor que deseas regalar ($20, $30 o $40).",
+                    "Válida como abono para cualquier taller o experiencia de Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Quienes disfrutan aprendiendo, explorando y viviendo experiencias que aportan a su bienestar.",
+                variants: [
+                    { label: "Bono por $20.00", price: 20.00 },
+                    { label: "Bono por $30.00", price: 30.00 },
+                    { label: "Bono por $40.00", price: 40.00 }
+                ]
+            }
+        ];
+
         let toastTimer = null;
         function showSaveMessage(message, isError = false) {
             const toast = document.getElementById("saveToast");
@@ -614,7 +736,20 @@
             db = getFirestore(app);
         }
 
-        let products = JSON.parse(localStorage.getItem('casama_products')) || [];
+        function mergeWithDefaults(firestoreList) {
+            if (!Array.isArray(firestoreList) || firestoreList.length === 0) {
+                return [...DEFAULT_PRODUCTS];
+            }
+            const existingIds = new Set(firestoreList.map(p => String(p.id)));
+            const existingNames = new Set(firestoreList.map(p => (p.name || "").trim().toLowerCase()));
+            const missingDefaults = DEFAULT_PRODUCTS.filter(
+                p => !existingIds.has(String(p.id)) && !existingNames.has((p.name || "").trim().toLowerCase())
+            );
+            return [...firestoreList, ...missingDefaults];
+        }
+
+        const storedProducts = JSON.parse(localStorage.getItem('casama_products'));
+        let products = mergeWithDefaults(storedProducts);
         let orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
         let settings = JSON.parse(localStorage.getItem('casama_settings')) || {};
 
@@ -633,7 +768,8 @@
                 renderOrders();
             });
             onSnapshot(collection(db, "products"), (snap) => {
-                products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const firestoreProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                products = mergeWithDefaults(firestoreProducts);
                 renderAdminProducts();
             });
             onSnapshot(doc(db, "config", "general"), (snap) => {
@@ -642,14 +778,20 @@
                     loadSettingsForm();
                 }
             });
-        } else {
-            window.addEventListener('storage', () => {
-                orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
-                products = JSON.parse(localStorage.getItem('casama_products')) || [];
-                renderOrders();
-                renderAdminProducts();
-            });
         }
+
+        document.getElementById('syncDefaultsBtn').addEventListener('click', async () => {
+            if (!db) return;
+            try {
+                for (const prod of DEFAULT_PRODUCTS) {
+                    const { id, ...data } = prod;
+                    await setDoc(doc(db, "products", id), data, { merge: true });
+                }
+                showSaveMessage("Los 6 productos base se sincronizaron con Firestore");
+            } catch (err) {
+                showSaveMessage("Error al sincronizar: " + err.message, true);
+            }
+        });
 
         function renderOrders() {
             const container = document.getElementById('ordersContainer');
