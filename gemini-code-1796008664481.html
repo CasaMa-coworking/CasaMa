@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa Ma · Psicoterapia · Bienestar · Comunidad</title>
+    <!-- Tipografías oficiales de Casa Ma -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Montserrat:wght@300;400;500;600&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --azul-grisaceo: #8FA1B6;
+            --azul-profundo: #2E3E4E;
+            --verde-salvia: #8A957F;
+            --beige-suave: #D7B08A;
+            --fondo-claro: #FAF9F7;
+            --blanco: #FFFFFF;
+            --texto-suave: #5C6B7A;
+            --borde: #E6E2DC;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 300;
+            background-color: var(--fondo-claro);
+            color: var(--azul-profundo);
+            line-height: 1.6;
+        }
+
+        /* Header minimalista */
+        header {
+            background-color: var(--blanco);
+            border-bottom: 1px solid var(--borde);
+            padding: 1.5rem 5% 1.2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .brand-box {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Logo sin modificaciones */
+        .brand-logo {
+            height: 85px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+        }
+
+        /* Barra de búsqueda unificada con el diseño */
+        .search-wrapper {
+            flex: 1;
+            max-width: 450px;
+            min-width: 260px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1.2rem 0.75rem 2.8rem;
+            border: 1px solid var(--azul-grisaceo);
+            border-radius: 30px;
+            background-color: var(--fondo-claro);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            color: var(--azul-profundo);
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .search-input:focus {
+            background-color: var(--blanco);
+            border-color: var(--azul-profundo);
+            box-shadow: 0 4px 12px rgba(46, 62, 78, 0.08);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--azul-grisaceo);
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Hero / Concepto Central */
+        .hero {
+            text-align: center;
+            padding: 3.5rem 5% 2.5rem;
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        .hero-tagline {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--verde-salvia);
+            margin-bottom: 0.5rem;
+        }
+
+        .hero h1 {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 300;
+            font-size: 2.1rem;
+            color: var(--azul-profundo);
+            letter-spacing: 0.5px;
+            margin-bottom: 1rem;
+        }
+
+        .hero p {
+            font-size: 0.98rem;
+            color: var(--texto-suave);
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Filtros estilo MerkadoCom */
+        .category-bar {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            padding: 0 5%;
+            display: flex;
+            gap: 0.6rem;
+            overflow-x: auto;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .cat-btn {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            color: var(--azul-profundo);
+            padding: 0.5rem 1.2rem;
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cat-btn:hover, .cat-btn.active {
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            border-color: var(--azul-profundo);
+        }
+
+        /* Grid de Productos */
+        .catalog-grid {
+            max-width: 1200px;
+            margin: 0 auto 4rem;
+            padding: 0 5%;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(46, 62, 78, 0.07);
+        }
+
+        .product-img-box {
+            height: 230px;
+            background-color: #F2EFE9;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .product-img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background-color: rgba(255, 255, 255, 0.92);
+            color: var(--azul-profundo);
+            font-size: 0.72rem;
+            font-weight: 500;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .product-body {
+            padding: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: var(--azul-profundo);
+            margin-bottom: 0.3rem;
+        }
+
+        .product-hook {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: var(--beige-suave);
+            margin-bottom: 0.6rem;
+        }
+
+        .product-short-desc {
+            font-size: 0.88rem;
+            color: var(--texto-suave);
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+
+        .product-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid var(--borde);
+        }
+
+        .product-price {
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--azul-profundo);
+        }
+
+        .btn-pedir {
+            background-color: var(--verde-salvia);
+            color: var(--blanco);
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 25px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-pedir:hover {
+            background-color: var(--azul-profundo);
+        }
+
+        /* Modal de Producto y Pedido (Segunda Lectura + Formulario) */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(46, 62, 78, 0.55);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: var(--blanco);
+            border-radius: 20px;
+            max-width: 820px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        @media (max-width: 768px) {
+            .modal-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--blanco);
+            border: 1px solid var(--borde);
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 1.2rem;
+            color: var(--azul-profundo);
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .modal-details {
+            padding: 2rem;
+            background-color: var(--fondo-claro);
+            border-right: 1px solid var(--borde);
+        }
+
+        .modal-details h2 {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.5rem;
+            color: var(--azul-profundo);
+            margin-bottom: 0.3rem;
+        }
+
+        .modal-details .hook {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: var(--verde-salvia);
+            margin-bottom: 1rem;
+        }
+
+        .detail-section-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--azul-grisaceo);
+            margin: 1.1rem 0 0.4rem;
+        }
+
+        .detail-list {
+            padding-left: 1.1rem;
+            font-size: 0.86rem;
+            color: var(--texto-suave);
+        }
+
+        .detail-list li {
+            margin-bottom: 0.3rem;
+        }
+
+        .ideal-box {
+            background: var(--blanco);
+            padding: 0.9rem;
+            border-radius: 10px;
+            border-left: 3px solid var(--beige-suave);
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+
+        /* Formulario de Pedido en Modal */
+        .modal-order-form {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .modal-order-form h3 {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.25rem;
+            color: var(--azul-profundo);
+            margin-bottom: 0.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-bottom: 0.3rem;
+            color: var(--azul-profundo);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.65rem 0.9rem;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.88rem;
+            color: var(--azul-profundo);
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--azul-grisaceo);
+        }
+
+        .order-total-box {
+            background: var(--fondo-claro);
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+
+        .btn-whatsapp-order {
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            border: none;
+            padding: 0.9rem;
+            border-radius: 12px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: background 0.2s;
+            margin-top: 0.5rem;
+        }
+
+        .btn-whatsapp-order:hover {
+            background-color: var(--verde-salvia);
+        }
+
+        /* Footer con información editable desde Control */
+        footer {
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            padding: 3.5rem 5% 2rem;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2.5rem;
+            padding-bottom: 2.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .footer-title {
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: var(--beige-suave);
+            margin-bottom: 1rem;
+        }
+
+        .footer-text {
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 1.5rem auto 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .admin-link {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+        }
+        .admin-link:hover { color: var(--beige-suave); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="brand-box">
+                <!-- Imagen original sin modificaciones -->
+                <img src="Casa Ma.jfif" alt="Casa Ma · Psicoterapia · Bienestar · Comunidad" class="brand-logo">
+            </div>
+
+            <div class="search-wrapper">
+                <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <input type="text" id="searchInput" class="search-input" placeholder="Buscar productos, aromas, gift cards...">
+            </div>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="hero-tagline" id="heroTagline">Regala conexión. Regala bienestar. Regala Casa Ma.</div>
+        <h1 id="heroTitle">Regalos que conectan, acompañan y transforman</h1>
+        <p id="heroDesc">Selección de productos y experiencias psicoterapéuticas pensadas para cultivar el bienestar emocional, fortalecer vínculos y abrir espacios de conexión.</p>
+    </section>
+
+    <nav class="category-bar" id="categoryBar">
+        <button class="cat-btn active" data-cat="Todos">Todos</button>
+        <button class="cat-btn" data-cat="Juegos y Kits">Juegos y Kits</button>
+        <button class="cat-btn" data-cat="Aromaterapia">Aromaterapia</button>
+        <button class="cat-btn" data-cat="Gift Cards">Gift Cards</button>
+    </nav>
+
+    <main class="catalog-grid" id="catalogGrid">
+        <!-- Se llena dinámicamente -->
+    </main>
+
+    <!-- Modal de Producto y Pedido -->
+    <div class="modal-overlay" id="productModal">
+        <div class="modal-card">
+            <button class="modal-close" id="closeModal">&times;</button>
+            
+            <!-- Nivel 2 de lectura: Detalles completos -->
+            <div class="modal-details" id="modalDetails"></div>
+
+            <!-- Formulario de Pedido -->
+            <form class="modal-order-form" id="orderForm">
+                <h3>Realizar Pedido</h3>
+                <p style="font-size: 0.82rem; color: var(--texto-suave);">Completa tus datos para coordinar tu entrega o retiro en Casa Ma.</p>
+
+                <div class="form-group" id="variantGroup" style="display: none;">
+                    <label id="variantLabel">Selecciona una opción</label>
+                    <select id="variantSelect"></select>
+                </div>
+
+                <div class="form-group">
+                    <label>Cantidad</label>
+                    <input type="number" id="orderQty" value="1" min="1" max="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Tu Nombre y Apellido *</label>
+                    <input type="text" id="clientName" placeholder="Ej. Camila Andrade" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Tu Teléfono / WhatsApp *</label>
+                    <input type="tel" id="clientPhone" placeholder="Ej. 0991234567" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Modalidad y Dirección de Entrega *</label>
+                    <input type="text" id="clientAddress" placeholder="Retiro en Casa Ma o dirección de envío" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Dedicatoria o nota adicional (Opcional)</label>
+                    <textarea id="orderNote" rows="2" placeholder="¿Es para regalo? Escribe aquí tu mensaje..."></textarea>
+                </div>
+
+                <div class="order-total-box">
+                    <span>Total a pagar:</span>
+                    <span id="modalTotal">$0.00</span>
+                </div>
+
+                <button type="submit" class="btn-whatsapp-order">
+                    Confirmar Pedido por WhatsApp
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <div class="footer-title">Casa Ma</div>
+                <p class="footer-text" id="footerBio">Psicoterapia · Bienestar · Comunidad. Espacios pensados para acompañarte y fortalecer tus vínculos.</p>
+            </div>
+            <div>
+                <div class="footer-title">Ubicación y Horarios</div>
+                <p class="footer-text" id="footerLocation">📍 Cuenca, Ecuador (Atención previa cita)</p>
+                <p class="footer-text" id="footerHours">🕒 Lunes a Viernes: 09:00 - 19:00 | Sábados: 09:00 - 13:00</p>
+            </div>
+            <div>
+                <div class="footer-title">Contacto</div>
+                <p class="footer-text" id="footerPhone">📱 WhatsApp: +593 99 999 9999</p>
+                <p class="footer-text" id="footerEmail">✉️ hola@casama.com</p>
+                <p class="footer-text" id="footerSocial">Instagram: @casama.psicoterapia</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>© 2026 Casa Ma. Todos los derechos reservados.</span>
+            <a href="control.html" class="admin-link">Panel de Control</a>
+        </div>
+    </footer>
+
+    <!-- Firebase SDK (Opcional para sincronización en la nube entre dispositivos) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, addDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Pega aquí tu configuración de Firebase para sincronizar entre dispositivos
+        const firebaseConfig = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db = null;
+        if (firebaseConfig.apiKey) {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        }
+
+        // Catálogo inicial exacto del Documento 2
+        const DEFAULT_PRODUCTS = [
+            {
+                id: "prod-1",
+                category: "Juegos y Kits",
+                name: "Conecta Cards",
+                hook: "Un set de tarjetas para abrir grandes conversaciones.",
+                shortDesc: "20 tarjetas diseñadas para ayudar a padres e hijos a reconocer, expresar y gestionar sus emociones de manera creativa y significativa.",
+                price: 25.00,
+                image: "https://images.unsplash.com/photo-1513542789411-b6a5d4f31634?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "20 tarjetas con metáforas, ilustraciones y propuestas para explorar emociones.",
+                    "Actividades lúdicas, artísticas y creativas en una de sus caras.",
+                    "Preguntas y orientaciones para profundizar el diálogo en la otra cara.",
+                    "Recursos adaptables a niños y adolescentes."
+                ],
+                bonuses: [
+                    "Masterclass: Cómo acompañar las emociones de tus hijos.",
+                    "Meditación guiada.",
+                    "Guía informativa para padres."
+                ],
+                idealFor: "Madres, padres y familias que desean construir una comunicación cercana, así como psicólogos y educadores.",
+                variants: []
+            },
+            {
+                id: "prod-2",
+                category: "Juegos y Kits",
+                name: "Kit ConectArte",
+                hook: "Dos personas, dos lienzos, una experiencia para conectar.",
+                shortDesc: "Kit creativo diseñado por una psicoterapeuta y una artista que invita a descubrir los lenguajes del amor mediante el arte compartido.",
+                price: 35.00,
+                image: "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "2 lienzos para crear una obra compartida.",
+                    "Pinturas acrílicas y marcadores.",
+                    "Journal de trabajo con actividades sobre los lenguajes del amor.",
+                    "Video tutorial paso a paso para realizar una pintura abstracta.",
+                    "Guía para completar el journal y aprovechar la experiencia."
+                ],
+                bonuses: [],
+                idealFor: "Parejas, madres, padres e hijos o amigos que quieran compartir tiempo de calidad y crear juntos algo único.",
+                variants: []
+            },
+            {
+                id: "prod-3",
+                category: "Aromaterapia",
+                name: "Aceites Esenciales Grado Terapéutico",
+                hook: "Un aroma, una intención, un momento para ti.",
+                shortDesc: "Selección de aceites esenciales para acompañar momentos de pausa, relajación y autocuidado cotidiano. Elige tu intención.",
+                price: 22.00,
+                image: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "CLARIDAD ($22): Despeja tu mente, concentración e inspiración.",
+                    "VITALIDAD ($22): Activa tu energía, renovación y seguridad interior.",
+                    "ARMONÍA ($22): Equilibrio emocional, calma y amor propio.",
+                    "RAÍCES ($22): Presencia, calma y conexión con tu fortaleza.",
+                    "SERENIDAD ($22): Calma profunda, descanso y equilibrio interior.",
+                    "BRUMA DE PROTECCIÓN ($24.99): Ritual cotidiano para renovar tu espacio."
+                ],
+                bonuses: [],
+                idealFor: "Quienes disfrutan de los aromas, rituales de autocuidado y detalles que transmiten bienestar.",
+                variants: [
+                    { label: "Claridad (Enfoque y mente despejada)", price: 22.00 },
+                    { label: "Vitalidad (Energía y renovación)", price: 22.00 },
+                    { label: "Armonía (Calma y amor propio)", price: 22.00 },
+                    { label: "Raíces (Presencia y fortaleza)", price: 22.00 },
+                    { label: "Serenidad (Descanso profundo)", price: 22.00 },
+                    { label: "Bruma de Protección (Renueva tu espacio)", price: 24.99 }
+                ]
+            },
+            {
+                id: "prod-4",
+                category: "Gift Cards",
+                name: "Gift Card · Sesión de Psicoterapia",
+                hook: "Regala un espacio para sí mismo.",
+                shortDesc: "Oportunidad de detenerse, escucharse y recibir acompañamiento en un espacio seguro de autoconocimiento y crecimiento personal.",
+                price: 35.00,
+                image: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Una sesión individual de psicoterapia con un profesional de Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Alguien que atraviesa cambios, necesita acompañamiento emocional o desea iniciar un camino de autoconocimiento.",
+                variants: []
+            },
+            {
+                id: "prod-5",
+                category: "Gift Cards",
+                name: "Gift Card · Constelaciones Familiares Individuales",
+                hook: "Un regalo para mirar tu historia desde una nueva perspectiva.",
+                shortDesc: "Experiencia de exploración personal que invita a reconocer vínculos, comprender dinámicas familiares y abrir nuevas posibilidades.",
+                price: 40.00,
+                image: "https://images.unsplash.com/photo-1518531933037-91b2f5f229cc?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Una sesión individual de Constelaciones Familiares en Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Quienes desean profundizar en su historia familiar, explorar patrones relacionales y comprender su presente.",
+                variants: []
+            },
+            {
+                id: "prod-6",
+                category: "Gift Cards",
+                name: "Gift Card Casa Ma · Regala Experiencias",
+                hook: "Tú eliges el valor, esa persona elige su experiencia.",
+                shortDesc: "Tarjeta de regalo flexible utilizable como abono para cualquiera de nuestros talleres y experiencias de bienestar.",
+                price: 20.00,
+                image: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=600&q=80",
+                includes: [
+                    "Puedes elegir el valor que deseas regalar ($20, $30 o $40).",
+                    "Válida como abono para cualquier taller o experiencia de Casa Ma."
+                ],
+                bonuses: [],
+                idealFor: "Quienes disfrutan aprendiendo, explorando y viviendo experiencias que aportan a su bienestar.",
+                variants: [
+                    { label: "Bono por $20.00", price: 20.00 },
+                    { label: "Bono por $30.00", price: 30.00 },
+                    { label: "Bono por $40.00", price: 40.00 }
+                ]
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            whatsappNumber: "593999999999",
+            heroTagline: "Regala conexión. Regala bienestar. Regala Casa Ma.",
+            heroTitle: "Regalos que conectan, acompañan y transforman",
+            heroDesc: "Selección de productos y experiencias psicoterapéuticas pensadas para cultivar el bienestar emocional, fortalecer vínculos y abrir espacios de conexión.",
+            footerBio: "Psicoterapia · Bienestar · Comunidad. Espacios pensados para acompañarte y fortalecer tus vínculos.",
+            footerLocation: "📍 Cuenca, Ecuador (Atención previa cita)",
+            footerHours: "🕒 Lunes a Viernes: 09:00 - 19:00 | Sábados: 09:00 - 13:00",
+            footerPhone: "📱 WhatsApp: +593 99 999 9999",
+            footerEmail: "✉️ hola@casama.com",
+            footerSocial: "Instagram: @casama.psicoterapia"
+        };
+
+        let products = JSON.parse(localStorage.getItem('casama_products')) || DEFAULT_PRODUCTS;
+        let settings = JSON.parse(localStorage.getItem('casama_settings')) || DEFAULT_SETTINGS;
+        let currentCategory = "Todos";
+        let selectedProduct = null;
+
+        // Sincronización en tiempo real si Firebase está conectado
+        if (db) {
+            onSnapshot(collection(db, "products"), (snapshot) => {
+                if (!snapshot.empty) {
+                    products = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    renderProducts();
+                }
+            });
+            onSnapshot(doc(db, "config", "general"), (docSnap) => {
+                if (docSnap.exists()) {
+                    settings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
+                    applySettings();
+                }
+            });
+        } else {
+            // Escuchar cambios desde control.html en el mismo navegador
+            window.addEventListener('storage', () => {
+                products = JSON.parse(localStorage.getItem('casama_products')) || DEFAULT_PRODUCTS;
+                settings = JSON.parse(localStorage.getItem('casama_settings')) || DEFAULT_SETTINGS;
+                applySettings();
+                renderProducts();
+            });
+        }
+
+        function applySettings() {
+            document.getElementById('heroTagline').textContent = settings.heroTagline;
+            document.getElementById('heroTitle').textContent = settings.heroTitle;
+            document.getElementById('heroDesc').textContent = settings.heroDesc;
+            document.getElementById('footerBio').textContent = settings.footerBio;
+            document.getElementById('footerLocation').textContent = settings.footerLocation;
+            document.getElementById('footerHours').textContent = settings.footerHours;
+            document.getElementById('footerPhone').textContent = settings.footerPhone;
+            document.getElementById('footerEmail').textContent = settings.footerEmail;
+            document.getElementById('footerSocial').textContent = settings.footerSocial;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('catalogGrid');
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            grid.innerHTML = '';
+
+            const filtered = products.filter(p => {
+                const matchCat = currentCategory === "Todos" || p.category === currentCategory;
+                const matchSearch = p.name.toLowerCase().includes(query) || 
+                                    p.shortDesc.toLowerCase().includes(query) ||
+                                    (p.hook && p.hook.toLowerCase().includes(query));
+                return matchCat && matchSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color: var(--texto-suave); padding: 3rem;">No encontramos productos con esa búsqueda.</p>`;
+                return;
+            }
+
+            filtered.forEach(prod => {
+                const pricePrefix = prod.variants && prod.variants.length > 0 ? "Desde " : "";
+                const card = document.createElement('article');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-img-box">
+                        <span class="product-badge">${prod.category}</span>
+                        <img src="${prod.image}" alt="${prod.name}">
+                    </div>
+                    <div class="product-body">
+                        <h2 class="product-title">${prod.name}</h2>
+                        <div class="product-hook">${prod.hook || ''}</div>
+                        <p class="product-short-desc">${prod.shortDesc}</p>
+                        <div class="product-footer">
+                            <span class="product-price">${pricePrefix}$${Number(prod.price).toFixed(2)}</span>
+                            <button class="btn-pedir">Pedir / Ver más</button>
+                        </div>
+                    </div>
+                `;
+                card.addEventListener('click', () => openModal(prod));
+                grid.appendChild(card);
+            });
+        }
+
+        function openModal(prod) {
+            selectedProduct = prod;
+            const details = document.getElementById('modalDetails');
+            
+            let includesHTML = prod.includes && prod.includes.length > 0 
+                ? `<div class="detail-section-title">¿Qué incluye?</div><ul class="detail-list">${prod.includes.map(i => `<li>${i}</li>`).join('')}</ul>` 
+                : '';
+
+            let bonusesHTML = prod.bonuses && prod.bonuses.length > 0 
+                ? `<div class="detail-section-title">Bonos Digitales</div><ul class="detail-list">${prod.bonuses.map(b => `<li>${b}</li>`).join('')}</ul>` 
+                : '';
+
+            let idealHTML = prod.idealFor 
+                ? `<div class="ideal-box"><strong>Ideal para regalar:</strong> ${prod.idealFor}</div>` 
+                : '';
+
+            details.innerHTML = `
+                <span style="font-size:0.75rem; color:var(--azul-grisaceo); font-weight:600; text-transform:uppercase;">${prod.category}</span>
+                <h2>${prod.name}</h2>
+                <div class="hook">${prod.hook || ''}</div>
+                <p style="font-size:0.88rem; color:var(--texto-suave);">${prod.shortDesc}</p>
+                ${includesHTML}
+                ${bonusesHTML}
+                ${idealHTML}
+            `;
+
+            const variantGroup = document.getElementById('variantGroup');
+            const variantSelect = document.getElementById('variantSelect');
+            if (prod.variants && prod.variants.length > 0) {
+                variantGroup.style.display = 'block';
+                variantSelect.innerHTML = prod.variants.map((v, idx) => 
+                    `<option value="${idx}">${v.label} - $${Number(v.price).toFixed(2)}</option>`
+                ).join('');
+            } else {
+                variantGroup.style.display = 'none';
+                variantSelect.innerHTML = '';
+            }
+
+            document.getElementById('orderQty').value = 1;
+            updateModalTotal();
+            document.getElementById('productModal').classList.add('open');
+        }
+
+        function updateModalTotal() {
+            if (!selectedProduct) return;
+            const qty = parseInt(document.getElementById('orderQty').value) || 1;
+            let unitPrice = Number(selectedProduct.price);
+
+            if (selectedProduct.variants && selectedProduct.variants.length > 0) {
+                const idx = document.getElementById('variantSelect').value;
+                unitPrice = Number(selectedProduct.variants[idx].price);
+            }
+
+            document.getElementById('modalTotal').textContent = `$${(unitPrice * qty).toFixed(2)}`;
+        }
+
+        document.getElementById('variantSelect').addEventListener('change', updateModalTotal);
+        document.getElementById('orderQty').addEventListener('input', updateModalTotal);
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('productModal').classList.remove('open');
+        });
+
+        // Envío de pedido a Control + WhatsApp
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const qty = parseInt(document.getElementById('orderQty').value) || 1;
+            let unitPrice = Number(selectedProduct.price);
+            let variantName = "";
+
+            if (selectedProduct.variants && selectedProduct.variants.length > 0) {
+                const idx = document.getElementById('variantSelect').value;
+                unitPrice = Number(selectedProduct.variants[idx].price);
+                variantName = ` (${selectedProduct.variants[idx].label})`;
+            }
+
+            const total = (unitPrice * qty).toFixed(2);
+            const newOrder = {
+                id: "PED-" + Date.now().toString().slice(-5),
+                date: new Date().toLocaleString('es-EC'),
+                product: selectedProduct.name + variantName,
+                qty: qty,
+                total: total,
+                clientName: document.getElementById('clientName').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientAddress: document.getElementById('clientAddress').value,
+                note: document.getElementById('orderNote').value || "Sin nota",
+                status: "Nuevo"
+            };
+
+            // 1. Guardar notificación en el panel de control
+            if (db) {
+                await addDoc(collection(db, "orders"), newOrder);
+            } else {
+                const existingOrders = JSON.parse(localStorage.getItem('casama_orders')) || [];
+                existingOrders.unshift(newOrder);
+                localStorage.setItem('casama_orders', JSON.stringify(existingOrders));
+            }
+
+            // 2. Redirigir a WhatsApp con el detalle formateado
+            const phone = settings.whatsappNumber.replace(/\D/g, '');
+            const msg = `Hola *Casa Ma*, me gustaría realizar el siguiente pedido:\n\n` +
+                        `• *Pedido:* ${newOrder.id}\n` +
+                        `• *Producto:* ${newOrder.product}\n` +
+                        `• *Cantidad:* ${newOrder.qty}\n` +
+                        `• *Total:* $${newOrder.total}\n\n` +
+                        `*Datos de entrega:*\n` +
+                        `• Nombre: ${newOrder.clientName}\n` +
+                        `• Teléfono: ${newOrder.clientPhone}\n` +
+                        `• Entrega/Dirección: ${newOrder.clientAddress}\n` +
+                        `• Nota: ${newOrder.note}`;
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            document.getElementById('productModal').classList.remove('open');
+            e.target.reset();
+        });
+
+        // Filtros y búsqueda
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.cat;
+                renderProducts();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderProducts);
+
+        // Inicializar
+        if (!localStorage.getItem('casama_products')) {
+            localStorage.setItem('casama_products', JSON.stringify(DEFAULT_PRODUCTS));
+        }
+        if (!localStorage.getItem('casama_settings')) {
+            localStorage.setItem('casama_settings', JSON.stringify(DEFAULT_SETTINGS));
+        }
+        applySettings();
+        renderProducts();
+    </script>
+</body>
+</html>

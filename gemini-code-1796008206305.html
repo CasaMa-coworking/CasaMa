@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control · Casa Ma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;500;600&family=Nunito:wght@300;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --azul-grisaceo: #8FA1B6;
+            --azul-profundo: #2E3E4E;
+            --verde-salvia: #8A957F;
+            --beige-suave: #D7B08A;
+            --fondo: #F5F4F0;
+            --blanco: #FFFFFF;
+            --borde: #E2DFD9;
+            --alerta: #C85A53;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--fondo);
+            color: var(--azul-profundo);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Pantalla de contraseña */
+        .auth-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: var(--azul-profundo);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            padding: 1.5rem;
+        }
+
+        .auth-overlay.unlocked {
+            display: none;
+        }
+
+        .auth-card {
+            background: var(--blanco);
+            border-radius: 18px;
+            padding: 2.4rem 2rem;
+            width: 100%;
+            max-width: 390px;
+            text-align: center;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+        }
+
+        .auth-card h2 {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 300;
+            font-size: 1.8rem;
+            color: var(--azul-profundo);
+        }
+
+        .auth-card h2 span {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2rem;
+            color: var(--verde-salvia);
+        }
+
+        .auth-card p {
+            font-size: 0.85rem;
+            color: #5C6B7A;
+            margin: 0.5rem 0 1.5rem;
+        }
+
+        .auth-card input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid var(--borde);
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.92rem;
+            margin-bottom: 0.9rem;
+            outline: none;
+        }
+
+        .auth-card input:focus {
+            border-color: var(--azul-grisaceo);
+        }
+
+        .auth-error {
+            color: var(--alerta);
+            font-size: 0.8rem;
+            margin-bottom: 0.9rem;
+            min-height: 1.1rem;
+        }
+
+        /* Barra Lateral estilo MerkadoCom */
+        .sidebar {
+            width: 260px;
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            padding: 2rem 1.2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .sidebar-brand {
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.12);
+            padding-bottom: 1.5rem;
+        }
+
+        .sidebar-brand h2 {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 300;
+            font-size: 1.6rem;
+        }
+
+        .sidebar-brand span {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--beige-suave);
+        }
+
+        .nav-tabs {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.75);
+            padding: 0.9rem 1rem;
+            border-radius: 10px;
+            text-align: left;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            background-color: rgba(255,255,255,0.12);
+            color: var(--blanco);
+        }
+
+        .badge-count {
+            background-color: var(--alerta);
+            color: var(--blanco);
+            font-size: 0.75rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .sidebar-actions {
+            margin-top: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .view-store-btn {
+            display: block;
+            text-align: center;
+            background-color: var(--verde-salvia);
+            color: var(--blanco);
+            text-decoration: none;
+            padding: 0.8rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .btn-lock {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.25);
+            color: rgba(255,255,255,0.85);
+            padding: 0.65rem;
+            border-radius: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-lock:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* Área Principal */
+        .main-content {
+            flex: 1;
+            padding: 2.5rem 4%;
+            max-width: 1150px;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        .panel-header {
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .panel-header h1 {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 600;
+            font-size: 1.7rem;
+        }
+
+        /* Tarjetas y Tablas */
+        .card-box {
+            background: var(--blanco);
+            border-radius: 14px;
+            padding: 1.8rem;
+            border: 1px solid var(--borde);
+            margin-bottom: 2rem;
+        }
+
+        .order-item {
+            border: 1px solid var(--borde);
+            border-left: 5px solid var(--verde-salvia);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .order-item.is-new {
+            border-left-color: var(--alerta);
+            background-color: #FFFDFB;
+        }
+
+        .status-pill {
+            font-size: 0.75rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-nuevo { background: #FDECEA; color: var(--alerta); }
+        .status-completado { background: #EBF1EC; color: var(--verde-salvia); }
+
+        /* Formularios */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.7rem 0.9rem;
+            border: 1px solid var(--borde);
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.88rem;
+        }
+
+        .btn-primary {
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover { background-color: var(--verde-salvia); }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--azul-profundo);
+            border: 1px solid var(--azul-grisaceo);
+            padding: 0.75rem 1.2rem;
+            border-radius: 8px;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 0.85rem;
+            cursor: pointer;
+        }
+
+        .btn-edit {
+            background-color: transparent;
+            color: var(--azul-profundo);
+            border: 1px solid var(--azul-grisaceo);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--fondo);
+        }
+
+        .btn-danger {
+            background-color: transparent;
+            color: var(--alerta);
+            border: 1px solid var(--alerta);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .prod-list-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--borde);
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .row-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Bloqueo de acceso por contraseña -->
+    <div class="auth-overlay" id="authOverlay">
+        <form class="auth-card" id="authForm">
+            <h2>casa <span>ma</span></h2>
+            <p>Ingresa la contraseña del panel de control para continuar.</p>
+            <input type="password" id="passwordInput" placeholder="Contraseña" autocomplete="current-password" required>
+            <div class="auth-error" id="authError"></div>
+            <button type="submit" class="btn-primary" style="width: 100%;">Ingresar al Panel</button>
+        </form>
+    </div>
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <h2>casa <span>ma</span></h2>
+            <p style="font-size: 0.75rem; opacity: 0.7; letter-spacing: 1px;">PANEL DE CONTROL</p>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="tab-pedidos">
+                <span>Pedidos</span>
+                <span class="badge-count" id="newOrdersBadge">0</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-productos">
+                <span>Catálogo y Productos</span>
+            </button>
+            <button class="tab-btn" data-tab="tab-info">
+                <span>Información Casa Ma</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-actions">
+            <a href="index.html" target="_blank" class="view-store-btn">Ver Tienda (Index) ↗</a>
+            <button type="button" class="btn-lock" id="lockPanelBtn">Bloquear Panel</button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <!-- PESTAÑA 1: PEDIDOS -->
+        <section id="tab-pedidos" class="tab-panel active">
+            <div class="panel-header">
+                <h1>Notificaciones de Pedidos</h1>
+            </div>
+            <div class="card-box" id="ordersContainer">
+                <!-- Se llena con los pedidos entrantes -->
+            </div>
+        </section>
+
+        <!-- PESTAÑA 2: CATÁLOGO Y PRODUCTOS -->
+        <section id="tab-productos" class="tab-panel">
+            <div class="panel-header">
+                <h1>Gestión del Catálogo</h1>
+            </div>
+
+            <div class="card-box">
+                <h3 style="margin-bottom: 1.2rem;" id="productFormTitle">Agregar Nuevo Producto</h3>
+                <form id="addProductForm">
+                    <input type="hidden" id="editProductId">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Nombre del Producto *</label>
+                            <input type="text" id="pName" placeholder="Ej. Diario de Gratitud" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Categoría *</label>
+                            <select id="pCategory">
+                                <option value="Juegos y Kits">Juegos y Kits</option>
+                                <option value="Aromaterapia">Aromaterapia</option>
+                                <option value="Gift Cards">Gift Cards</option>
+                                <option value="Talleres">Talleres</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Precio ($ USD) *</label>
+                            <input type="number" step="0.01" id="pPrice" placeholder="25.00" required>
+                        </div>
+                        <div class="form-group">
+                            <label>URL de la Fotografía *</label>
+                            <input type="url" id="pImage" placeholder="https://..." required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Frase Emocional (Subtítulo cursiva)</label>
+                        <input type="text" id="pHook" placeholder="Ej. Un espacio diario para volver a ti.">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Descripción corta (Primera lectura, máx. 3 líneas) *</label>
+                        <textarea id="pShortDesc" rows="2" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>¿Qué incluye? (Escribe un ítem por línea)</label>
+                        <textarea id="pIncludes" rows="3" placeholder="1 libreta empastada&#10;Guía de ejercicios"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Ideal para regalar a:</label>
+                        <input type="text" id="pIdeal" placeholder="Personas que buscan cultivar hábitos de bienestar...">
+                    </div>
+
+                    <div class="row-actions">
+                        <button type="submit" class="btn-primary" id="saveProductBtn">+ Publicar en el Catálogo</button>
+                        <button type="button" class="btn-secondary" id="cancelEditBtn" style="display: none;">Cancelar Edición</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-box">
+                <h3 style="margin-bottom: 1rem;">Productos Activos en Index</h3>
+                <div id="adminProductsList"></div>
+            </div>
+        </section>
+
+        <!-- PESTAÑA 3: INFORMACIÓN DE CASA MA -->
+        <section id="tab-info" class="tab-panel">
+            <div class="panel-header">
+                <h1>Información General de Casa Ma</h1>
+            </div>
+
+            <div class="card-box">
+                <form id="settingsForm">
+                    <h3 style="margin-bottom: 1rem; color: var(--verde-salvia);">Contacto y Recepción de Pedidos</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Número WhatsApp para recibir pedidos (con código de país, sin +)</label>
+                            <input type="text" id="setWhatsapp" placeholder="593999999999" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Texto visible de Teléfono en Footer</label>
+                            <input type="text" id="setPhoneText">
+                        </div>
+                        <div class="form-group">
+                            <label>Correo Electrónico</label>
+                            <input type="text" id="setEmail">
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram / Redes</label>
+                            <input type="text" id="setSocial">
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 1.5rem 0 1rem; color: var(--verde-salvia);">Ubicación y Horarios</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Ubicación</label>
+                            <input type="text" id="setLocation">
+                        </div>
+                        <div class="form-group">
+                            <label>Horarios de Atención</label>
+                            <input type="text" id="setHours">
+                        </div>
+                    </div>
+
+                    <h3 style="margin: 1.5rem 0 1rem; color: var(--verde-salvia);">Textos Principales de Index</h3>
+                    <div class="form-group">
+                        <label>Lema de Campaña (Cursiva)</label>
+                        <input type="text" id="setTagline">
+                    </div>
+                    <div class="form-group">
+                        <label>Título Principal</label>
+                        <input type="text" id="setHeroTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción de Bienvenida</label>
+                        <textarea id="setHeroDesc" rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Descripción Pie de Página (Footer)</label>
+                        <textarea id="setFooterBio" rows="2"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-primary">Guardar Cambios en Index</button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, updateDoc, setDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Cambia esta contraseña por la clave de acceso que prefieras
+        const PANEL_PASSWORD = "casama2026";
+        const AUTH_KEY = "casama_panel_auth";
+
+        const authOverlay = document.getElementById("authOverlay");
+        const authForm = document.getElementById("authForm");
+        const passwordInput = document.getElementById("passwordInput");
+        const authError = document.getElementById("authError");
+
+        if (sessionStorage.getItem(AUTH_KEY) === "true") {
+            authOverlay.classList.add("unlocked");
+        }
+
+        authForm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            if (passwordInput.value === PANEL_PASSWORD) {
+                sessionStorage.setItem(AUTH_KEY, "true");
+                authOverlay.classList.add("unlocked");
+                authError.textContent = "";
+                passwordInput.value = "";
+            } else {
+                authError.textContent = "Contraseña incorrecta. Inténtalo de nuevo.";
+                passwordInput.select();
+            }
+        });
+
+        document.getElementById("lockPanelBtn").addEventListener("click", () => {
+            sessionStorage.removeItem(AUTH_KEY);
+            authOverlay.classList.remove("unlocked");
+            passwordInput.focus();
+        });
+
+        // Pega aquí exactamente la misma configuración de Firebase que en index.html
+        const firebaseConfig = {
+            apiKey: "",
+            authDomain: "",
+            projectId: "",
+            storageBucket: "",
+            messagingSenderId: "",
+            appId: ""
+        };
+
+        let db = null;
+        if (firebaseConfig.apiKey) {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        }
+
+        let products = JSON.parse(localStorage.getItem('casama_products')) || [];
+        let orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
+        let settings = JSON.parse(localStorage.getItem('casama_settings')) || {};
+
+        // Cambio de pestañas
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+
+        // Escuchar datos en tiempo real
+        if (db) {
+            onSnapshot(collection(db, "orders"), (snap) => {
+                orders = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+                renderOrders();
+            });
+            onSnapshot(collection(db, "products"), (snap) => {
+                products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderAdminProducts();
+            });
+            onSnapshot(doc(db, "config", "general"), (snap) => {
+                if (snap.exists()) {
+                    settings = snap.data();
+                    loadSettingsForm();
+                }
+            });
+        } else {
+            window.addEventListener('storage', () => {
+                orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
+                products = JSON.parse(localStorage.getItem('casama_products')) || [];
+                renderOrders();
+                renderAdminProducts();
+            });
+        }
+
+        function renderOrders() {
+            const container = document.getElementById('ordersContainer');
+            const newCount = orders.filter(o => o.status === "Nuevo").length;
+            document.getElementById('newOrdersBadge').textContent = newCount;
+
+            if (orders.length === 0) {
+                container.innerHTML = `<p style="color:#666;">Aún no hay pedidos registrados.</p>`;
+                return;
+            }
+
+            container.innerHTML = orders.map((o, idx) => `
+                <div class="order-item ${o.status === 'Nuevo' ? 'is-new' : ''}">
+                    <div>
+                        <span class="status-pill ${o.status === 'Nuevo' ? 'status-nuevo' : 'status-completado'}">${o.status}</span>
+                        <strong style="margin-left: 8px;">${o.id}</strong> · <small>${o.date}</small>
+                        <h4 style="margin: 0.5rem 0 0.2rem;">${o.qty}x ${o.product} — $${o.total}</h4>
+                        <p style="font-size: 0.86rem;"><strong>Cliente:</strong> ${o.clientName} (${o.clientPhone})</p>
+                        <p style="font-size: 0.86rem;"><strong>Entrega:</strong> ${o.clientAddress}</p>
+                        <p style="font-size: 0.84rem; color: #5C6B7A;"><strong>Nota:</strong> ${o.note}</p>
+                    </div>
+                    <div>
+                        ${o.status === 'Nuevo' 
+                            ? `<button class="btn-primary" onclick="markOrderDone('${o.docId || idx}')">Marcar Atendido</button>` 
+                            : `<span style="font-size:0.8rem; color:var(--verde-salvia);">✓ Atendido</span>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.markOrderDone = async (idOrIdx) => {
+            if (db) {
+                await updateDoc(doc(db, "orders", idOrIdx), { status: "Atendido" });
+            } else {
+                orders[idOrIdx].status = "Atendido";
+                localStorage.setItem('casama_orders', JSON.stringify(orders));
+                renderOrders();
+            }
+        };
+
+        function resetProductForm() {
+            document.getElementById('addProductForm').reset();
+            document.getElementById('editProductId').value = "";
+            document.getElementById('productFormTitle').textContent = "Agregar Nuevo Producto";
+            document.getElementById('saveProductBtn').textContent = "+ Publicar en el Catálogo";
+            document.getElementById('cancelEditBtn').style.display = "none";
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
+
+        function renderAdminProducts() {
+            const list = document.getElementById('adminProductsList');
+            list.innerHTML = products.map((p, idx) => `
+                <div class="prod-list-row">
+                    <div>
+                        <strong>${p.name}</strong> <span style="font-size:0.8rem; color:var(--azul-grisaceo);">(${p.category})</span>
+                        <div style="font-size:0.85rem; color:#555;">$${Number(p.price).toFixed(2)}</div>
+                    </div>
+                    <div class="row-actions">
+                        <button class="btn-edit" onclick="editProduct(${idx})">Editar</button>
+                        <button class="btn-danger" onclick="deleteProduct('${p.id}', ${idx})">Eliminar</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.editProduct = (idx) => {
+            const prod = products[idx];
+            if (!prod) return;
+
+            document.getElementById('editProductId').value = prod.id;
+            document.getElementById('pName').value = prod.name || "";
+            document.getElementById('pCategory').value = prod.category || "Juegos y Kits";
+            document.getElementById('pPrice').value = prod.price ?? "";
+            document.getElementById('pImage').value = prod.image || "";
+            document.getElementById('pHook').value = prod.hook || "";
+            document.getElementById('pShortDesc').value = prod.shortDesc || "";
+            document.getElementById('pIncludes').value = Array.isArray(prod.includes) ? prod.includes.join("\n") : "";
+            document.getElementById('pIdeal').value = prod.idealFor || "";
+
+            document.getElementById('productFormTitle').textContent = `Editando: ${prod.name}`;
+            document.getElementById('saveProductBtn').textContent = "Guardar Cambios del Producto";
+            document.getElementById('cancelEditBtn').style.display = "inline-block";
+            document.getElementById('addProductForm').scrollIntoView({ behavior: "smooth" });
+        };
+
+        window.deleteProduct = async (id, idx) => {
+            if (!confirm("¿Seguro que deseas quitar este producto del catálogo?")) return;
+            if (db) {
+                await deleteDoc(doc(db, "products", id));
+            } else {
+                products.splice(idx, 1);
+                localStorage.setItem('casama_products', JSON.stringify(products));
+                renderAdminProducts();
+            }
+            if (document.getElementById('editProductId').value === String(id)) {
+                resetProductForm();
+            }
+        };
+
+        document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editProductId').value;
+            const includesRaw = document.getElementById('pIncludes').value.trim();
+            const includesArr = includesRaw ? includesRaw.split('\n').map(line => line.trim()).filter(Boolean) : [];
+
+            if (editId) {
+                const idx = products.findIndex(p => String(p.id) === String(editId));
+                const existing = idx !== -1 ? products[idx] : {};
+                const updatedProd = {
+                    ...existing,
+                    id: editId,
+                    name: document.getElementById('pName').value,
+                    category: document.getElementById('pCategory').value,
+                    price: parseFloat(document.getElementById('pPrice').value),
+                    image: document.getElementById('pImage').value,
+                    hook: document.getElementById('pHook').value,
+                    shortDesc: document.getElementById('pShortDesc').value,
+                    includes: includesArr,
+                    idealFor: document.getElementById('pIdeal').value
+                };
+
+                if (db) {
+                    const { id: _ignoreId, ...firestoreData } = updatedProd;
+                    await updateDoc(doc(db, "products", editId), firestoreData);
+                } else if (idx !== -1) {
+                    products[idx] = updatedProd;
+                    localStorage.setItem('casama_products', JSON.stringify(products));
+                    renderAdminProducts();
+                }
+                alert("Producto actualizado en el catálogo.");
+                resetProductForm();
+                return;
+            }
+
+            const newProd = {
+                id: "prod-" + Date.now(),
+                name: document.getElementById('pName').value,
+                category: document.getElementById('pCategory').value,
+                price: parseFloat(document.getElementById('pPrice').value),
+                image: document.getElementById('pImage').value,
+                hook: document.getElementById('pHook').value,
+                shortDesc: document.getElementById('pShortDesc').value,
+                includes: includesArr,
+                bonuses: [],
+                idealFor: document.getElementById('pIdeal').value,
+                variants: []
+            };
+
+            if (db) {
+                await addDoc(collection(db, "products"), newProd);
+            } else {
+                products.push(newProd);
+                localStorage.setItem('casama_products', JSON.stringify(products));
+                renderAdminProducts();
+            }
+            alert("Producto agregado al catálogo.");
+            resetProductForm();
+        });
+
+        function loadSettingsForm() {
+            document.getElementById('setWhatsapp').value = settings.whatsappNumber || "";
+            document.getElementById('setPhoneText').value = settings.footerPhone || "";
+            document.getElementById('setEmail').value = settings.footerEmail || "";
+            document.getElementById('setSocial').value = settings.footerSocial || "";
+            document.getElementById('setLocation').value = settings.footerLocation || "";
+            document.getElementById('setHours').value = settings.footerHours || "";
+            document.getElementById('setTagline').value = settings.heroTagline || "";
+            document.getElementById('setHeroTitle').value = settings.heroTitle || "";
+            document.getElementById('setHeroDesc').value = settings.heroDesc || "";
+            document.getElementById('setFooterBio').value = settings.footerBio || "";
+        }
+
+        document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const updatedSettings = {
+                whatsappNumber: document.getElementById('setWhatsapp').value,
+                footerPhone: document.getElementById('setPhoneText').value,
+                footerEmail: document.getElementById('setEmail').value,
+                footerSocial: document.getElementById('setSocial').value,
+                footerLocation: document.getElementById('setLocation').value,
+                footerHours: document.getElementById('setHours').value,
+                heroTagline: document.getElementById('setTagline').value,
+                heroTitle: document.getElementById('setHeroTitle').value,
+                heroDesc: document.getElementById('setHeroDesc').value,
+                footerBio: document.getElementById('setFooterBio').value
+            };
+
+            if (db) {
+                await setDoc(doc(db, "config", "general"), updatedSettings);
+            } else {
+                localStorage.setItem('casama_settings', JSON.stringify(updatedSettings));
+            }
+            alert("Información de Casa Ma actualizada en Index.");
+        });
+
+        renderOrders();
+        renderAdminProducts();
+        loadSettingsForm();
+    </script>
+</body>
+</html>
