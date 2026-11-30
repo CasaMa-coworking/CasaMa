@@ -30,6 +30,38 @@
             min-height: 100vh;
         }
 
+        /* Mensaje flotante de guardado */
+        .save-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background-color: var(--azul-profundo);
+            color: var(--blanco);
+            border-left: 4px solid var(--verde-salvia);
+            padding: 0.95rem 1.3rem;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(46, 62, 78, 0.22);
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            z-index: 3000;
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .save-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .save-toast.is-error {
+            border-left-color: var(--alerta);
+        }
+
         .auth-overlay {
             position: fixed;
             inset: 0;
@@ -334,6 +366,12 @@
 </head>
 <body>
 
+    <!-- Aviso visual de guardado -->
+    <div class="save-toast" id="saveToast" role="status" aria-live="polite">
+        <span id="saveToastIcon">✓</span>
+        <span id="saveToastText">Cambios guardados</span>
+    </div>
+
     <div class="auth-overlay" id="authOverlay">
         <form class="auth-card" id="authForm">
             <h2>casa <span>ma</span></h2>
@@ -515,6 +553,23 @@
         const PANEL_PASSWORD = "casama2026";
         const AUTH_KEY = "casama_panel_auth";
 
+        let toastTimer = null;
+        function showSaveMessage(message, isError = false) {
+            const toast = document.getElementById("saveToast");
+            const icon = document.getElementById("saveToastIcon");
+            const text = document.getElementById("saveToastText");
+
+            text.textContent = message;
+            icon.textContent = isError ? "!" : "✓";
+            toast.classList.toggle("is-error", isError);
+            toast.classList.add("show");
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3200);
+        }
+
         const authOverlay = document.getElementById("authOverlay");
         const authForm = document.getElementById("authForm");
         const passwordInput = document.getElementById("passwordInput");
@@ -634,8 +689,9 @@
                     localStorage.setItem('casama_orders', JSON.stringify(orders));
                     renderOrders();
                 }
+                showSaveMessage("Pedido marcado como atendido");
             } catch (err) {
-                alert("Error al actualizar pedido: " + err.message);
+                showSaveMessage("Error al actualizar pedido: " + err.message, true);
             }
         };
 
@@ -697,8 +753,9 @@
                 if (document.getElementById('editProductId').value === String(id)) {
                     resetProductForm();
                 }
+                showSaveMessage("Producto eliminado del catálogo");
             } catch (err) {
-                alert("No se pudo eliminar en Firebase: " + err.message);
+                showSaveMessage("No se pudo eliminar: " + err.message, true);
             }
         };
 
@@ -734,8 +791,8 @@
                     }
                     localStorage.setItem('casama_products', JSON.stringify(products));
                     renderAdminProducts();
-                    alert("Producto actualizado en el catálogo.");
                     resetProductForm();
+                    showSaveMessage("Cambios del producto guardados");
                     return;
                 }
 
@@ -760,10 +817,10 @@
                 products.push(newProd);
                 localStorage.setItem('casama_products', JSON.stringify(products));
                 renderAdminProducts();
-                alert("Producto agregado al catálogo.");
                 resetProductForm();
+                showSaveMessage("Producto guardado y publicado en el catálogo");
             } catch (err) {
-                alert("Error al guardar producto: " + err.message);
+                showSaveMessage("Error al guardar producto: " + err.message, true);
             }
         });
 
@@ -801,9 +858,9 @@
                 }
                 settings = updatedSettings;
                 localStorage.setItem('casama_settings', JSON.stringify(updatedSettings));
-                alert("Información de Casa Ma actualizada en Index.");
+                showSaveMessage("Información de Casa Ma guardada correctamente");
             } catch (err) {
-                alert("Error al guardar información: " + err.message);
+                showSaveMessage("Error al guardar información: " + err.message, true);
             }
         });
 
