@@ -618,19 +618,19 @@
         </div>
     </footer>
 
-    <!-- Firebase SDK (Opcional para sincronización en la nube entre dispositivos) -->
+    <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, onSnapshot, addDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-        // Pega aquí tu configuración de Firebase para sincronizar entre dispositivos
         const firebaseConfig = {
-            apiKey: "",
-            authDomain: "",
-            projectId: "",
-            storageBucket: "",
-            messagingSenderId: "",
-            appId: ""
+            apiKey: "AIzaSyBpHQ949xFIvctdt4CaV8wxA-M-eE9NV9E",
+            authDomain: "casama-coworking.firebaseapp.com",
+            projectId: "casama-coworking",
+            storageBucket: "casama-coworking.firebasestorage.app",
+            messagingSenderId: "736512591522",
+            appId: "1:736512591522:web:5162a11e029f70a8dc79fb",
+            measurementId: "G-GWVGPD5WWQ"
         };
 
         let db = null;
@@ -795,11 +795,13 @@
             });
         } else {
             // Escuchar cambios desde control.html en el mismo navegador
-            window.addEventListener('storage', () => {
-                products = JSON.parse(localStorage.getItem('casama_products')) || DEFAULT_PRODUCTS;
-                settings = JSON.parse(localStorage.getItem('casama_settings')) || DEFAULT_SETTINGS;
-                applySettings();
-                renderProducts();
+            window.addEventListener('storage', (e) => {
+                if (!e.key || e.key === 'casama_products' || e.key === 'casama_settings') {
+                    products = JSON.parse(localStorage.getItem('casama_products')) || DEFAULT_PRODUCTS;
+                    settings = JSON.parse(localStorage.getItem('casama_settings')) || DEFAULT_SETTINGS;
+                    applySettings();
+                    renderProducts();
+                }
             });
         }
 
@@ -986,8 +988,10 @@
         document.getElementById('searchInput').addEventListener('input', renderProducts);
 
         // Inicializar
-        if (!localStorage.getItem('casama_products')) {
+        const savedProducts = JSON.parse(localStorage.getItem('casama_products'));
+        if (!savedProducts) {
             localStorage.setItem('casama_products', JSON.stringify(DEFAULT_PRODUCTS));
+            products = DEFAULT_PRODUCTS;
         }
         if (!localStorage.getItem('casama_settings')) {
             localStorage.setItem('casama_settings', JSON.stringify(DEFAULT_SETTINGS));
