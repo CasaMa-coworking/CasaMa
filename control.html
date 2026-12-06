@@ -299,6 +299,47 @@
             font-size: 0.88rem;
         }
 
+        .image-upload-row {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .btn-upload-label {
+            display: inline-block;
+            background-color: var(--fondo);
+            border: 1px solid var(--azul-grisaceo);
+            color: var(--azul-profundo);
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .btn-upload-label:hover {
+            background-color: #EAE7E1;
+        }
+
+        .img-preview-box {
+            margin-top: 0.6rem;
+            width: 110px;
+            height: 80px;
+            border-radius: 8px;
+            border: 1px solid var(--borde);
+            overflow: hidden;
+            background: var(--fondo);
+            display: none;
+        }
+
+        .img-preview-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
         .btn-primary {
             background-color: var(--azul-profundo);
             color: var(--blanco);
@@ -355,6 +396,21 @@
             border-bottom: 1px solid var(--borde);
             gap: 1rem;
             flex-wrap: wrap;
+        }
+
+        .prod-list-info {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .prod-thumb {
+            width: 52px;
+            height: 52px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: var(--fondo);
+            border: 1px solid var(--borde);
         }
 
         .row-actions { display: flex; gap: 0.5rem; }
@@ -445,8 +501,15 @@
                             <input type="number" step="0.01" id="pPrice" placeholder="25.00" required>
                         </div>
                         <div class="form-group">
-                            <label>URL de la Fotografía *</label>
-                            <input type="url" id="pImage" placeholder="https://..." required>
+                            <label>Fotografía (URL directa o subir archivo) *</label>
+                            <input type="text" id="pImage" placeholder="https://... o sube una foto abajo" required>
+                            <div class="image-upload-row">
+                                <label class="btn-upload-label" for="pImageFile">Subir foto desde dispositivo</label>
+                                <input type="file" id="pImageFile" accept="image/*" style="display:none;">
+                            </div>
+                            <div class="img-preview-box" id="imgPreviewBox">
+                                <img id="imgPreview" src="" alt="Vista previa">
+                            </div>
                         </div>
                     </div>
 
@@ -736,22 +799,74 @@
             db = getFirestore(app);
         }
 
-        function mergeWithDefaults(firestoreList) {
-            if (!Array.isArray(firestoreList) || firestoreList.length === 0) {
-                return [...DEFAULT_PRODUCTS];
+        // Deduplica estrictamente por id para que editar o renombrar un producto nunca lo duplique
+        function mergeWithDefaults(sourceList) {
+            const byId = new Map();
+
+            if (Array.isArray(sourceList)) {
+                sourceList.forEach(item => {
+                    if (item && item.id) {
+                        byId.set(String(item.id), { ...item, id: String(item.id) });
+                    }
+                });
             }
-            const existingIds = new Set(firestoreList.map(p => String(p.id)));
-            const existingNames = new Set(firestoreList.map(p => (p.name || "").trim().toLowerCase()));
-            const missingDefaults = DEFAULT_PRODUCTS.filter(
-                p => !existingIds.has(String(p.id)) && !existingNames.has((p.name || "").trim().toLowerCase())
-            );
-            return [...firestoreList, ...missingDefaults];
+
+            DEFAULT_PRODUCTS.forEach(defProd => {
+                const key = String(defProd.id);
+                if (!byId.has(key)) {
+                    byId.set(key, { ...defProd });
+                }
+            });
+
+            return Array.from(byId.values());
         }
 
         const storedProducts = JSON.parse(localStorage.getItem('casama_products'));
         let products = mergeWithDefaults(storedProducts);
         let orders = JSON.parse(localStorage.getItem('casama_orders')) || [];
         let settings = JSON.parse(localStorage.getItem('casama_settings')) || {};
+
+        const pImageInput = document.getElementById('pImage');
+        const pImageFile = document.getElementById('pImageFile');
+        const imgPreviewBox = document.getElementById('imgPreviewBox');
+        const imgPreview = document.getElementById('imgPreview');
+
+        function updateImagePreview(src) {
+            if (src && src.trim()) {
+                imgPreview.src = src.trim();
+                imgPreviewBox.style.display = 'block';
+            } else {
+                imgPreview.src = '';
+                imgPreviewBox.style.display = 'none';
+            }
+        }
+
+        pImageInput.addEventListener('input', () => updateImagePreview(pImageInput.value));
+
+        pImageFile.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 800;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    pImageInput.value = compressedDataUrl;
+                    updateImagePreview(compressedDataUrl);
+                    showSaveMessage("Foto cargada y lista para guardar");
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
 
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -770,6 +885,7 @@
             onSnapshot(collection(db, "products"), (snap) => {
                 const firestoreProducts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 products = mergeWithDefaults(firestoreProducts);
+                localStorage.setItem('casama_products', JSON.stringify(products));
                 renderAdminProducts();
             });
             onSnapshot(doc(db, "config", "general"), (snap) => {
@@ -843,6 +959,7 @@
             document.getElementById('productFormTitle').textContent = "Agregar Nuevo Producto";
             document.getElementById('saveProductBtn').textContent = "+ Publicar en el Catálogo";
             document.getElementById('cancelEditBtn').style.display = "none";
+            updateImagePreview("");
         }
 
         document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
@@ -851,9 +968,12 @@
             const list = document.getElementById('adminProductsList');
             list.innerHTML = products.map((p, idx) => `
                 <div class="prod-list-row">
-                    <div>
-                        <strong>${p.name}</strong> <span style="font-size:0.8rem; color:var(--azul-grisaceo);">(${p.category})</span>
-                        <div style="font-size:0.85rem; color:#555;">$${Number(p.price).toFixed(2)}</div>
+                    <div class="prod-list-info">
+                        <img class="prod-thumb" src="${p.image || ''}" alt="${p.name}">
+                        <div>
+                            <strong>${p.name}</strong> <span style="font-size:0.8rem; color:var(--azul-grisaceo);">(${p.category})</span>
+                            <div style="font-size:0.85rem; color:#555;">$${Number(p.price).toFixed(2)}</div>
+                        </div>
                     </div>
                     <div class="row-actions">
                         <button class="btn-edit" onclick="editProduct(${idx})">Editar</button>
@@ -872,6 +992,7 @@
             document.getElementById('pCategory').value = prod.category || "Juegos y Kits";
             document.getElementById('pPrice').value = prod.price ?? "";
             document.getElementById('pImage').value = prod.image || "";
+            updateImagePreview(prod.image || "");
             document.getElementById('pHook').value = prod.hook || "";
             document.getElementById('pShortDesc').value = prod.shortDesc || "";
             document.getElementById('pIncludes').value = Array.isArray(prod.includes) ? prod.includes.join("\n") : "";
@@ -903,25 +1024,26 @@
 
         document.getElementById('addProductForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const editId = document.getElementById('editProductId').value;
+            const editId = document.getElementById('editProductId').value.trim();
             const includesRaw = document.getElementById('pIncludes').value.trim();
             const includesArr = includesRaw ? includesRaw.split('\n').map(line => line.trim()).filter(Boolean) : [];
+            const imageVal = document.getElementById('pImage').value.trim();
 
             try {
                 if (editId) {
-                    const idx = products.findIndex(p => String(p.id) === String(editId));
+                    const idx = products.findIndex(p => String(p.id) === editId);
                     const existing = idx !== -1 ? products[idx] : {};
                     const updatedProd = {
                         ...existing,
                         id: editId,
-                        name: document.getElementById('pName').value,
+                        name: document.getElementById('pName').value.trim(),
                         category: document.getElementById('pCategory').value,
                         price: parseFloat(document.getElementById('pPrice').value),
-                        image: document.getElementById('pImage').value,
-                        hook: document.getElementById('pHook').value,
-                        shortDesc: document.getElementById('pShortDesc').value,
+                        image: imageVal,
+                        hook: document.getElementById('pHook').value.trim(),
+                        shortDesc: document.getElementById('pShortDesc').value.trim(),
                         includes: includesArr,
-                        idealFor: document.getElementById('pIdeal').value
+                        idealFor: document.getElementById('pIdeal').value.trim()
                     };
 
                     const { id: _ignoreId, ...firestoreData } = updatedProd;
@@ -930,7 +1052,10 @@
                     }
                     if (idx !== -1) {
                         products[idx] = updatedProd;
+                    } else {
+                        products.push(updatedProd);
                     }
+                    products = mergeWithDefaults(products);
                     localStorage.setItem('casama_products', JSON.stringify(products));
                     renderAdminProducts();
                     resetProductForm();
@@ -940,23 +1065,23 @@
 
                 const newProd = {
                     id: "prod-" + Date.now(),
-                    name: document.getElementById('pName').value,
+                    name: document.getElementById('pName').value.trim(),
                     category: document.getElementById('pCategory').value,
                     price: parseFloat(document.getElementById('pPrice').value),
-                    image: document.getElementById('pImage').value,
-                    hook: document.getElementById('pHook').value,
-                    shortDesc: document.getElementById('pShortDesc').value,
+                    image: imageVal,
+                    hook: document.getElementById('pHook').value.trim(),
+                    shortDesc: document.getElementById('pShortDesc').value.trim(),
                     includes: includesArr,
                     bonuses: [],
-                    idealFor: document.getElementById('pIdeal').value,
+                    idealFor: document.getElementById('pIdeal').value.trim(),
                     variants: []
                 };
 
                 if (db) {
-                    const ref = await addDoc(collection(db, "products"), newProd);
-                    newProd.id = ref.id;
+                    const { id: docId, ...firestoreData } = newProd;
+                    await setDoc(doc(db, "products", docId), firestoreData);
                 }
-                products.push(newProd);
+                products = mergeWithDefaults([...products, newProd]);
                 localStorage.setItem('casama_products', JSON.stringify(products));
                 renderAdminProducts();
                 resetProductForm();
