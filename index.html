@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Casa Ma · Psicoterapia · Bienestar · Comunidad</title>
-    <!-- Tipografías oficiales de Casa Ma -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Montserrat:wght@300;400;500;600&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
@@ -35,7 +34,6 @@
             line-height: 1.6;
         }
 
-        /* Header minimalista */
         header {
             background-color: var(--blanco);
             border-bottom: 1px solid var(--borde);
@@ -61,7 +59,6 @@
             gap: 1rem;
         }
 
-        /* Logo sin modificaciones */
         .brand-logo {
             height: 85px;
             width: auto;
@@ -69,7 +66,6 @@
             display: block;
         }
 
-        /* Barra de búsqueda unificada con el diseño */
         .search-wrapper {
             flex: 1;
             max-width: 450px;
@@ -106,7 +102,6 @@
             height: 18px;
         }
 
-        /* Hero / Concepto Central */
         .hero {
             text-align: center;
             padding: 3.5rem 5% 2.5rem;
@@ -137,7 +132,6 @@
             margin: 0 auto;
         }
 
-        /* Filtros estilo MerkadoCom */
         .category-bar {
             max-width: 1200px;
             margin: 0 auto 2rem;
@@ -168,7 +162,6 @@
             border-color: var(--azul-profundo);
         }
 
-        /* Grid de Productos */
         .catalog-grid {
             max-width: 1200px;
             margin: 0 auto 4rem;
@@ -283,7 +276,6 @@
             background-color: var(--azul-profundo);
         }
 
-        /* Modal de Producto y Pedido (Segunda Lectura + Formulario) */
         .modal-overlay {
             position: fixed;
             inset: 0;
@@ -382,7 +374,6 @@
             margin-top: 1rem;
         }
 
-        /* Formulario de Pedido en Modal */
         .modal-order-form {
             padding: 2rem;
             display: flex;
@@ -453,7 +444,6 @@
             background-color: var(--verde-salvia);
         }
 
-        /* Footer con información editable desde Control */
         footer {
             background-color: var(--azul-profundo);
             color: var(--blanco);
@@ -508,7 +498,6 @@
     <header>
         <div class="header-container">
             <div class="brand-box">
-                <!-- Imagen original sin modificaciones -->
                 <img src="Casa Ma.jfif" alt="Casa Ma · Psicoterapia · Bienestar · Comunidad" class="brand-logo">
             </div>
 
@@ -535,19 +524,13 @@
         <button class="cat-btn" data-cat="Gift Cards">Gift Cards</button>
     </nav>
 
-    <main class="catalog-grid" id="catalogGrid">
-        <!-- Se llena dinámicamente -->
-    </main>
+    <main class="catalog-grid" id="catalogGrid"></main>
 
-    <!-- Modal de Producto y Pedido -->
     <div class="modal-overlay" id="productModal">
         <div class="modal-card">
             <button class="modal-close" id="closeModal">&times;</button>
-            
-            <!-- Nivel 2 de lectura: Detalles completos -->
             <div class="modal-details" id="modalDetails"></div>
 
-            <!-- Formulario de Pedido -->
             <form class="modal-order-form" id="orderForm">
                 <h3>Realizar Pedido</h3>
                 <p style="font-size: 0.82rem; color: var(--texto-suave);">Completa tus datos para coordinar tu entrega o retiro en Casa Ma.</p>
@@ -618,7 +601,6 @@
         </div>
     </footer>
 
-    <!-- Firebase SDK -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getFirestore, collection, onSnapshot, addDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -634,12 +616,15 @@
         };
 
         let db = null;
-        if (firebaseConfig.apiKey) {
-            const app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
+        try {
+            if (firebaseConfig.apiKey) {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+            }
+        } catch (err) {
+            console.error("Error inicializando Firebase:", err);
         }
 
-        // Catálogo inicial exacto del Documento 2
         const DEFAULT_PRODUCTS = [
             {
                 id: "prod-1",
@@ -755,4 +740,293 @@
                 idealFor: "Quienes disfrutan aprendiendo, explorando y viviendo experiencias que aportan a su bienestar.",
                 variants: [
                     { label: "Bono por $20.00", price: 20.00 },
-                    { label: "Bono
+                    { label: "Bono por $30.00", price: 30.00 },
+                    { label: "Bono por $40.00", price: 40.00 }
+                ]
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            whatsappNumber: "593999999999",
+            heroTagline: "Regala conexión. Regala bienestar. Regala Casa Ma.",
+            heroTitle: "Regalos que conectan, acompañan y transforman",
+            heroDesc: "Selección de productos y experiencias psicoterapéuticas pensadas para cultivar el bienestar emocional, fortalecer vínculos y abrir espacios de conexión.",
+            footerBio: "Psicoterapia · Bienestar · Comunidad. Espacios pensados para acompañarte y fortalecer tus vínculos.",
+            footerLocation: "📍 Cuenca, Ecuador (Atención previa cita)",
+            footerHours: "🕒 Lunes a Viernes: 09:00 - 19:00 | Sábados: 09:00 - 13:00",
+            footerPhone: "📱 WhatsApp: +593 99 999 9999",
+            footerEmail: "✉️ hola@casama.com",
+            footerSocial: "Instagram: @casama.psicoterapia"
+        };
+
+        function safeJsonParse(raw, fallback) {
+            if (!raw) return fallback;
+            try {
+                return JSON.parse(raw);
+            } catch {
+                return fallback;
+            }
+        }
+
+        function mergeWithDefaults(sourceList) {
+            const byId = new Map();
+            if (Array.isArray(sourceList)) {
+                sourceList.forEach(item => {
+                    if (item && typeof item === 'object' && item.id) {
+                        byId.set(String(item.id), { ...item, id: String(item.id) });
+                    }
+                });
+            }
+            DEFAULT_PRODUCTS.forEach(defProd => {
+                const key = String(defProd.id);
+                if (!byId.has(key)) {
+                    byId.set(key, { ...defProd });
+                }
+            });
+            return Array.from(byId.values());
+        }
+
+        let products = mergeWithDefaults(safeJsonParse(localStorage.getItem('casama_products'), DEFAULT_PRODUCTS));
+        let settings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem('casama_settings'), DEFAULT_SETTINGS) || {}) };
+        let currentCategory = "Todos";
+        let selectedProduct = null;
+
+        if (db) {
+            onSnapshot(collection(db, "products"), (snapshot) => {
+                const firestoreProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                products = mergeWithDefaults(firestoreProducts);
+                localStorage.setItem('casama_products', JSON.stringify(products));
+                renderProducts();
+            }, (err) => {
+                console.error("Error escuchando products:", err);
+                renderProducts();
+            });
+
+            onSnapshot(doc(db, "config", "general"), (docSnap) => {
+                if (docSnap.exists()) {
+                    settings = { ...DEFAULT_SETTINGS, ...docSnap.data() };
+                    localStorage.setItem('casama_settings', JSON.stringify(settings));
+                    applySettings();
+                }
+            }, (err) => {
+                console.error("Error escuchando config:", err);
+            });
+        } else {
+            window.addEventListener('storage', (e) => {
+                if (!e.key || e.key === 'casama_products' || e.key === 'casama_settings') {
+                    products = mergeWithDefaults(safeJsonParse(localStorage.getItem('casama_products'), DEFAULT_PRODUCTS));
+                    settings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem('casama_settings'), DEFAULT_SETTINGS) || {}) };
+                    applySettings();
+                    renderProducts();
+                }
+            });
+        }
+
+        function applySettings() {
+            document.getElementById('heroTagline').textContent = settings.heroTagline || DEFAULT_SETTINGS.heroTagline;
+            document.getElementById('heroTitle').textContent = settings.heroTitle || DEFAULT_SETTINGS.heroTitle;
+            document.getElementById('heroDesc').textContent = settings.heroDesc || DEFAULT_SETTINGS.heroDesc;
+            document.getElementById('footerBio').textContent = settings.footerBio || DEFAULT_SETTINGS.footerBio;
+            document.getElementById('footerLocation').textContent = settings.footerLocation || DEFAULT_SETTINGS.footerLocation;
+            document.getElementById('footerHours').textContent = settings.footerHours || DEFAULT_SETTINGS.footerHours;
+            document.getElementById('footerPhone').textContent = settings.footerPhone || DEFAULT_SETTINGS.footerPhone;
+            document.getElementById('footerEmail').textContent = settings.footerEmail || DEFAULT_SETTINGS.footerEmail;
+            document.getElementById('footerSocial').textContent = settings.footerSocial || DEFAULT_SETTINGS.footerSocial;
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('catalogGrid');
+            if (!grid) return;
+
+            try {
+                if (!Array.isArray(products) || products.length === 0) {
+                    products = [...DEFAULT_PRODUCTS];
+                }
+
+                const query = (document.getElementById('searchInput').value || '').toLowerCase();
+                grid.innerHTML = '';
+
+                const filtered = products.filter(p => {
+                    if (!p || typeof p !== 'object') return false;
+                    const name = String(p.name || '');
+                    const desc = String(p.shortDesc || '');
+                    const hook = String(p.hook || '');
+                    const cat = String(p.category || '');
+                    const matchCat = currentCategory === "Todos" || cat === currentCategory;
+                    const matchSearch = name.toLowerCase().includes(query) ||
+                                        desc.toLowerCase().includes(query) ||
+                                        hook.toLowerCase().includes(query);
+                    return matchCat && matchSearch;
+                });
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color: var(--texto-suave); padding: 3rem;">No encontramos productos con esa búsqueda.</p>`;
+                    return;
+                }
+
+                filtered.forEach(prod => {
+                    const pricePrefix = Array.isArray(prod.variants) && prod.variants.length > 0 ? "Desde " : "";
+                    const numericPrice = Number(prod.price);
+                    const safePrice = Number.isFinite(numericPrice) ? numericPrice.toFixed(2) : "0.00";
+                    const card = document.createElement('article');
+                    card.className = 'product-card';
+                    card.innerHTML = `
+                        <div class="product-img-box">
+                            <span class="product-badge">${prod.category || 'General'}</span>
+                            <img src="${prod.image || ''}" alt="${prod.name || 'Producto'}">
+                        </div>
+                        <div class="product-body">
+                            <h2 class="product-title">${prod.name || 'Producto'}</h2>
+                            <div class="product-hook">${prod.hook || ''}</div>
+                            <p class="product-short-desc">${prod.shortDesc || ''}</p>
+                            <div class="product-footer">
+                                <span class="product-price">${pricePrefix}$${safePrice}</span>
+                                <button type="button" class="btn-pedir">Pedir / Ver más</button>
+                            </div>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => openModal(prod));
+                    grid.appendChild(card);
+                });
+            } catch (err) {
+                console.error("Error renderizando productos:", err);
+                products = [...DEFAULT_PRODUCTS];
+                grid.innerHTML = `<p style="grid-column: 1/-1; text-align:center; color: var(--texto-suave); padding: 2rem;">Recargando catálogo...</p>`;
+            }
+        }
+
+        function openModal(prod) {
+            selectedProduct = prod;
+            const details = document.getElementById('modalDetails');
+            
+            let includesHTML = Array.isArray(prod.includes) && prod.includes.length > 0 
+                ? `<div class="detail-section-title">¿Qué incluye?</div><ul class="detail-list">${prod.includes.map(i => `<li>${i}</li>`).join('')}</ul>` 
+                : '';
+
+            let bonusesHTML = Array.isArray(prod.bonuses) && prod.bonuses.length > 0 
+                ? `<div class="detail-section-title">Bonos Digitales</div><ul class="detail-list">${prod.bonuses.map(b => `<li>${b}</li>`).join('')}</ul>` 
+                : '';
+
+            let idealHTML = prod.idealFor 
+                ? `<div class="ideal-box"><strong>Ideal para regalar:</strong> ${prod.idealFor}</div>` 
+                : '';
+
+            details.innerHTML = `
+                <span style="font-size:0.75rem; color:var(--azul-grisaceo); font-weight:600; text-transform:uppercase;">${prod.category || ''}</span>
+                <h2>${prod.name || ''}</h2>
+                <div class="hook">${prod.hook || ''}</div>
+                <p style="font-size:0.88rem; color:var(--texto-suave);">${prod.shortDesc || ''}</p>
+                ${includesHTML}
+                ${bonusesHTML}
+                ${idealHTML}
+            `;
+
+            const variantGroup = document.getElementById('variantGroup');
+            const variantSelect = document.getElementById('variantSelect');
+            if (Array.isArray(prod.variants) && prod.variants.length > 0) {
+                variantGroup.style.display = 'block';
+                variantSelect.innerHTML = prod.variants.map((v, idx) => 
+                    `<option value="${idx}">${v.label} - $${Number(v.price).toFixed(2)}</option>`
+                ).join('');
+            } else {
+                variantGroup.style.display = 'none';
+                variantSelect.innerHTML = '';
+            }
+
+            document.getElementById('orderQty').value = 1;
+            updateModalTotal();
+            document.getElementById('productModal').classList.add('open');
+        }
+
+        function updateModalTotal() {
+            if (!selectedProduct) return;
+            const qty = parseInt(document.getElementById('orderQty').value, 10) || 1;
+            let unitPrice = Number(selectedProduct.price) || 0;
+
+            if (Array.isArray(selectedProduct.variants) && selectedProduct.variants.length > 0) {
+                const idx = parseInt(document.getElementById('variantSelect').value, 10) || 0;
+                if (selectedProduct.variants[idx]) {
+                    unitPrice = Number(selectedProduct.variants[idx].price) || unitPrice;
+                }
+            }
+
+            document.getElementById('modalTotal').textContent = `$${(unitPrice * qty).toFixed(2)}`;
+        }
+
+        document.getElementById('variantSelect').addEventListener('change', updateModalTotal);
+        document.getElementById('orderQty').addEventListener('input', updateModalTotal);
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('productModal').classList.remove('open');
+        });
+
+        document.getElementById('orderForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!selectedProduct) return;
+
+            const qty = parseInt(document.getElementById('orderQty').value, 10) || 1;
+            let unitPrice = Number(selectedProduct.price) || 0;
+            let variantName = "";
+
+            if (Array.isArray(selectedProduct.variants) && selectedProduct.variants.length > 0) {
+                const idx = parseInt(document.getElementById('variantSelect').value, 10) || 0;
+                if (selectedProduct.variants[idx]) {
+                    unitPrice = Number(selectedProduct.variants[idx].price) || unitPrice;
+                    variantName = ` (${selectedProduct.variants[idx].label})`;
+                }
+            }
+
+            const total = (unitPrice * qty).toFixed(2);
+            const newOrder = {
+                id: "PED-" + Date.now().toString().slice(-5),
+                date: new Date().toLocaleString('es-EC'),
+                product: (selectedProduct.name || "Producto") + variantName,
+                qty: qty,
+                total: total,
+                clientName: document.getElementById('clientName').value,
+                clientPhone: document.getElementById('clientPhone').value,
+                clientAddress: document.getElementById('clientAddress').value,
+                note: document.getElementById('orderNote').value || "Sin nota",
+                status: "Nuevo"
+            };
+
+            if (db) {
+                await addDoc(collection(db, "orders"), newOrder);
+            } else {
+                const existingOrders = safeJsonParse(localStorage.getItem('casama_orders'), []);
+                existingOrders.unshift(newOrder);
+                localStorage.setItem('casama_orders', JSON.stringify(existingOrders));
+            }
+
+            const phone = String(settings.whatsappNumber || DEFAULT_SETTINGS.whatsappNumber).replace(/\D/g, '');
+            const msg = `Hola *Casa Ma*, me gustaría realizar el siguiente pedido:\n\n` +
+                        `• *Pedido:* ${newOrder.id}\n` +
+                        `• *Producto:* ${newOrder.product}\n` +
+                        `• *Cantidad:* ${newOrder.qty}\n` +
+                        `• *Total:* $${newOrder.total}\n\n` +
+                        `*Datos de entrega:*\n` +
+                        `• Nombre: ${newOrder.clientName}\n` +
+                        `• Teléfono: ${newOrder.clientPhone}\n` +
+                        `• Entrega/Dirección: ${newOrder.clientAddress}\n` +
+                        `• Nota: ${newOrder.note}`;
+
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+            document.getElementById('productModal').classList.remove('open');
+            e.target.reset();
+        });
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentCategory = btn.dataset.cat;
+                renderProducts();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderProducts);
+
+        applySettings();
+        renderProducts();
+    </script>
+</body>
+</html>
