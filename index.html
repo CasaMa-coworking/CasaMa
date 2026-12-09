@@ -972,7 +972,6 @@
             document.getElementById('productModal').classList.remove('open');
         });
 
-        // Envío compatible por igual con iPhone (iOS Safari/Chrome) y Android
         document.getElementById('orderForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!selectedProduct) return;
@@ -980,9 +979,6 @@
             const submitBtn = document.getElementById('submitOrderBtn');
             submitBtn.disabled = true;
             submitBtn.textContent = "Procesando pedido...";
-
-            // Abrimos la ventana síncronamente dentro del gesto del usuario para que iOS Safari no la bloquee tras el await
-            const waWindow = window.open('about:blank', '_blank');
 
             try {
                 const qty = parseInt(document.getElementById('orderQty').value, 10) || 1;
@@ -1031,21 +1027,14 @@
                             `• Entrega/Dirección: ${newOrder.clientAddress}\n` +
                             `• Nota: ${newOrder.note}`;
 
-                const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+                const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(msg)}`;
 
                 document.getElementById('productModal').classList.remove('open');
                 e.target.reset();
-
-                if (waWindow && !waWindow.closed) {
-                    waWindow.location.href = waUrl;
-                } else {
-                    window.location.href = waUrl;
-                }
+                window.location.href = waUrl;
             } catch (err) {
-                if (waWindow && !waWindow.closed) waWindow.close();
                 console.error("Error al procesar pedido:", err);
                 alert("No se pudo registrar el pedido. Inténtalo nuevamente.");
-            } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = "Confirmar Pedido por WhatsApp";
             }
