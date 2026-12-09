@@ -444,6 +444,11 @@
             background-color: var(--verde-salvia);
         }
 
+        .btn-whatsapp-order:disabled {
+            opacity: 0.65;
+            cursor: wait;
+        }
+
         footer {
             background-color: var(--azul-profundo);
             color: var(--blanco);
@@ -570,7 +575,7 @@
                     <span id="modalTotal">$0.00</span>
                 </div>
 
-                <button type="submit" class="btn-whatsapp-order">
+                <button type="submit" class="btn-whatsapp-order" id="submitOrderBtn">
                     Confirmar Pedido por WhatsApp
                 </button>
             </form>
@@ -786,6 +791,14 @@
             return Array.from(byId.values());
         }
 
+        function normalizeWhatsappPhone(rawPhone) {
+            let digits = String(rawPhone || DEFAULT_SETTINGS.whatsappNumber).replace(/\D/g, '');
+            if (digits.startsWith('0') && digits.length === 10) {
+                digits = '593' + digits.slice(1);
+            }
+            return digits || DEFAULT_SETTINGS.whatsappNumber;
+        }
+
         let products = mergeWithDefaults(safeJsonParse(localStorage.getItem('casama_products'), DEFAULT_PRODUCTS));
         let settings = { ...DEFAULT_SETTINGS, ...(safeJsonParse(localStorage.getItem('casama_settings'), DEFAULT_SETTINGS) || {}) };
         let currentCategory = "Todos";
@@ -959,59 +972,83 @@
             document.getElementById('productModal').classList.remove('open');
         });
 
+        // Envío compatible por igual con iPhone (iOS Safari/Chrome) y Android
         document.getElementById('orderForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             if (!selectedProduct) return;
 
-            const qty = parseInt(document.getElementById('orderQty').value, 10) || 1;
-            let unitPrice = Number(selectedProduct.price) || 0;
-            let variantName = "";
+            const submitBtn = document.getElementById('submitOrderBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Procesando pedido...";
 
-            if (Array.isArray(selectedProduct.variants) && selectedProduct.variants.length > 0) {
-                const idx = parseInt(document.getElementById('variantSelect').value, 10) || 0;
-                if (selectedProduct.variants[idx]) {
-                    unitPrice = Number(selectedProduct.variants[idx].price) || unitPrice;
-                    variantName = ` (${selectedProduct.variants[idx].label})`;
+            // Abrimos la ventana síncronamente dentro del gesto del usuario para que iOS Safari no la bloquee tras el await
+            const waWindow = window.open('about:blank', '_blank');
+
+            try {
+                const qty = parseInt(document.getElementById('orderQty').value, 10) || 1;
+                let unitPrice = Number(selectedProduct.price) || 0;
+                let variantName = "";
+
+                if (Array.isArray(selectedProduct.variants) && selectedProduct.variants.length > 0) {
+                    const idx = parseInt(document.getElementById('variantSelect').value, 10) || 0;
+                    if (selectedProduct.variants[idx]) {
+                        unitPrice = Number(selectedProduct.variants[idx].price) || unitPrice;
+                        variantName = ` (${selectedProduct.variants[idx].label})`;
+                    }
                 }
+
+                const total = (unitPrice * qty).toFixed(2);
+                const newOrder = {
+                    id: "PED-" + Date.now().toString().slice(-5),
+                    date: new Date().toLocaleString('es-EC'),
+                    product: (selectedProduct.name || "Producto") + variantName,
+                    qty: qty,
+                    total: total,
+                    clientName: document.getElementById('clientName').value.trim(),
+                    clientPhone: document.getElementById('clientPhone').value.trim(),
+                    clientAddress: document.getElementById('clientAddress').value.trim(),
+                    note: document.getElementById('orderNote').value.trim() || "Sin nota",
+                    status: "Nuevo"
+                };
+
+                if (db) {
+                    await addDoc(collection(db, "orders"), newOrder);
+                } else {
+                    const existingOrders = safeJsonParse(localStorage.getItem('casama_orders'), []);
+                    existingOrders.unshift(newOrder);
+                    localStorage.setItem('casama_orders', JSON.stringify(existingOrders));
+                }
+
+                const phone = normalizeWhatsappPhone(settings.whatsappNumber);
+                const msg = `Hola *Casa Ma*, me gustaría realizar el siguiente pedido:\n\n` +
+                            `• *Pedido:* ${newOrder.id}\n` +
+                            `• *Producto:* ${newOrder.product}\n` +
+                            `• *Cantidad:* ${newOrder.qty}\n` +
+                            `• *Total:* $${newOrder.total}\n\n` +
+                            `*Datos de entrega:*\n` +
+                            `• Nombre: ${newOrder.clientName}\n` +
+                            `• Teléfono: ${newOrder.clientPhone}\n` +
+                            `• Entrega/Dirección: ${newOrder.clientAddress}\n` +
+                            `• Nota: ${newOrder.note}`;
+
+                const waUrl = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(msg)}`;
+
+                document.getElementById('productModal').classList.remove('open');
+                e.target.reset();
+
+                if (waWindow && !waWindow.closed) {
+                    waWindow.location.href = waUrl;
+                } else {
+                    window.location.href = waUrl;
+                }
+            } catch (err) {
+                if (waWindow && !waWindow.closed) waWindow.close();
+                console.error("Error al procesar pedido:", err);
+                alert("No se pudo registrar el pedido. Inténtalo nuevamente.");
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Confirmar Pedido por WhatsApp";
             }
-
-            const total = (unitPrice * qty).toFixed(2);
-            const newOrder = {
-                id: "PED-" + Date.now().toString().slice(-5),
-                date: new Date().toLocaleString('es-EC'),
-                product: (selectedProduct.name || "Producto") + variantName,
-                qty: qty,
-                total: total,
-                clientName: document.getElementById('clientName').value,
-                clientPhone: document.getElementById('clientPhone').value,
-                clientAddress: document.getElementById('clientAddress').value,
-                note: document.getElementById('orderNote').value || "Sin nota",
-                status: "Nuevo"
-            };
-
-            if (db) {
-                await addDoc(collection(db, "orders"), newOrder);
-            } else {
-                const existingOrders = safeJsonParse(localStorage.getItem('casama_orders'), []);
-                existingOrders.unshift(newOrder);
-                localStorage.setItem('casama_orders', JSON.stringify(existingOrders));
-            }
-
-            const phone = String(settings.whatsappNumber || DEFAULT_SETTINGS.whatsappNumber).replace(/\D/g, '');
-            const msg = `Hola *Casa Ma*, me gustaría realizar el siguiente pedido:\n\n` +
-                        `• *Pedido:* ${newOrder.id}\n` +
-                        `• *Producto:* ${newOrder.product}\n` +
-                        `• *Cantidad:* ${newOrder.qty}\n` +
-                        `• *Total:* $${newOrder.total}\n\n` +
-                        `*Datos de entrega:*\n` +
-                        `• Nombre: ${newOrder.clientName}\n` +
-                        `• Teléfono: ${newOrder.clientPhone}\n` +
-                        `• Entrega/Dirección: ${newOrder.clientAddress}\n` +
-                        `• Nota: ${newOrder.note}`;
-
-            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-            document.getElementById('productModal').classList.remove('open');
-            e.target.reset();
         });
 
         document.querySelectorAll('.cat-btn').forEach(btn => {
